@@ -102,7 +102,7 @@ void _sporEvening(DayBuilder b) {
 
 void fillTemplate(DayBuilder b, DayType type) {
   final t = b.t;
-  final yatsi = () => b.add('Yatsı namazı', SlotKind.namaz, t.yatsi, id: 'namaz-yatsi');
+  void yatsi() => b.add('Yatsı namazı', SlotKind.namaz, t.yatsi, id: 'namaz-yatsi');
   switch (type) {
     case DayType.normal:
       _morning(b);

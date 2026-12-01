@@ -4,8 +4,6 @@
     <rect x="32" y="32" width="44" height="44"/>
     <rect x="32" y="32" width="44" height="44" transform="rotate(45 54 54)"/>
   </g>
-  <g fill="#FEF3C7">
-    <rect x="50.5" y="38" width="7" height="32" rx="3.5" transform="rotate(45 54 54)"/>
-    <rect x="50.5" y="38" width="7" height="32" rx="3.5" transform="rotate(-45 54 54)"/>
-  </g>
+  <!-- shortcut: metin olarak; ikon üretilirken Amiri Bold ile path'e çevrilecek -->
+  <text x="54" y="62" text-anchor="middle" font-family="Amiri" font-size="44" font-weight="700" fill="#FEF3C7">خ</text>
 </svg>

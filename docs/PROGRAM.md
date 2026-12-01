@@ -1,6 +1,6 @@
 # Sebat — Günlük Program
 
-Başlangıç: 3 Aralık 2026 · Başlangıç kilosu: **105.5 kg** · Diyet: keto, 2 öğün
+Başlangıç: 4 Aralık 2026 (Cuma) · Boy: 1.83 m · Başlangıç kilosu: **105.5 kg** · Diyet: keto, 2 öğün
 Konum: Kayseri. Namaz saatleri her gün güncel vakte göre kayar, aşağıdakiler Aralık ayı içindir
 (imsak ~05:50, güneş ~07:20, öğle ~12:20, ikindi ~14:50, akşam ~17:05, yatsı ~18:30).
 
@@ -10,7 +10,7 @@ ALES dönüşümü:
 
 | Pzt | Sal | Çar | Per | Cum | Cmt | Paz |
 |---|---|---|---|---|---|---|
-| Sayısal | Sözel | Soru çözümü | Sayısal | Sözel | Soru çözümü | Sayısal |
+| Sayısal | Sözel | Soru çözümü | Sayısal | Sözel | Soru çözümü | Yabancı Dil |
 
 ## Hafta içi: Salı, Çarşamba, Cuma (normal gün, Salı spor)
 
@@ -93,6 +93,33 @@ ALES dönüşümü:
 | 22:15–23:00 | Aile vakti |
 | 23:00 | Uyku |
 
+## Ramazan (1448 / 2027 — yaklaşık 8 Şubat – 9 Mart, tarihler Diyanet takviminden doğrulanacak)
+
+Şubat vakitleri yaklaşık: imsak ~05:40, güneş ~07:05, akşam ~17:55, yatsı ~19:20. Gün boyu öğün yok.
+ALES konusu ve gün tipi (spor) normal haftadaki gibi.
+
+| Saat | Ramazan normal gün (Pzt/Çar/Cum, Pazar Dr. Forte aynen) | Ramazan spor günü (Sal/Per/Cmt) |
+|---|---|---|
+| imsak −35 dk | **Sahur** | ← |
+| imsak +10 dk | Sabah namazı, Kuran, kitap | ← |
+| güneş +10 dk → 08:30 | Sabah uykusu | ← |
+| 09:00–18:00 | İş, kaylule 12:00–13:00, öğle ve ikindi arada | ← |
+| ~17:55 | **İftar**, akşam namazı | **Hafif iftar**, akşam namazı |
+| 18:10 | Aile vakti (18:30–19:15) | **ALES** 18:10–19:05 (55 dk) |
+| 19:15 | — | **Spor** 19:15–20:30 |
+| ~19:20–20:00 | Yatsı ve **teravih** | — |
+| 20:00–20:40 | Risale-i Nur | — |
+| 20:45 | **ALES** (60 dk) | Proteinli öğün, yatsı ve **teravih** (evde) |
+| 21:30 | — | Risale-i Nur (40 dk) |
+| 21:45–22:30 | Oyun | — |
+| 22:10–22:55 | — | Oyun |
+| 23:00 | Uyku | ← |
+
+## Ramazan Bayramı (~3 gün, tarih doğrulanacak)
+İş, ALES, Dr. Forte ve spor yok. Sabah düzeni (namaz, Kuran, kitap) ve namazlar aynı; kaylule 12:00–13:00;
+2 keto öğün (13:00 ve 18:45); Risale ve oyun akşam; günün geri kalanı **Aile vakti**.
+
 ## Kilo takibi
 - Her sabah uyanınca, tuvaletten sonra ve aç karnına tartı.
-- Uygulama büyük puntoyla bugünkü kiloyu, toplam verilen kiloyu ve 7 günlük ortalamayı gösterir. Keto'nun ilk haftalarındaki su kaybı dalgalanmasını ortalama yumuşatır.
+- VKİ = kilo / 1.83² (başlangıç 31.5, "Obez 1. derece"); normal sınıfın üst sınırı 83.7 kg.
+- Uygulama büyük puntoyla bugünkü kiloyu, VKİ'yi, toplam verilen kiloyu ve 7 günlük ortalamayı gösterir. Keto'nun ilk haftalarındaki su kaybı dalgalanmasını ortalama yumuşatır.

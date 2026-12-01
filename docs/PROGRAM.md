@@ -4,7 +4,13 @@ Başlangıç: 3 Aralık 2026 · Başlangıç kilosu: **105.5 kg** · Diyet: keto
 Konum: Kayseri. Namaz saatleri her gün güncel vakte göre kayar, aşağıdakiler Aralık ayı içindir
 (imsak ~05:50, güneş ~07:20, öğle ~12:20, ikindi ~14:50, akşam ~17:05, yatsı ~18:30).
 
-Günlük sabitler: Kuran 30 dk · Kitap 30 dk · Risale-i Nur 40 dk · Oyun 45 dk · Kaylule 12:00–13:00 · 5 vakit namaz
+Günlük sabitler: Kuran 30 dk · Kitap 30 dk · Risale-i Nur 40 dk · ALES 60 dk · Oyun 45 dk · Kaylule 12:00–13:00 · 5 vakit namaz
+
+ALES dönüşümü:
+
+| Pzt | Sal | Çar | Per | Cum | Cmt | Paz |
+|---|---|---|---|---|---|---|
+| Sayısal | Sözel | Soru çözümü | Sayısal | Sözel | Soru çözümü | Sayısal |
 
 ## Hafta içi: Salı, Çarşamba, Cuma (normal gün, Salı spor)
 
@@ -18,13 +24,14 @@ Günlük sabitler: Kuran 30 dk · Kitap 30 dk · Risale-i Nur 40 dk · Oyun 45 d
 | 09:00–12:00 | İş (remote) | ← |
 | 12:00–13:00 | Kaylule | ← |
 | 13:00 | Öğle namazı, 1. öğün | ← |
-| 13:30–18:00 | İş, ikindi ve akşam namazı arada | ← |
-| 18:30 | Yatsı namazı | ← |
-| 18:45 | 2. öğün | Hafif öğün (18:15) |
+| 13:30–18:00 | İş, ikindi ve akşam namazı arada | ← (17:30'da iş arasında hafif öğün) |
+| 18:00–19:00 | Serbest | **ALES (60 dk)** |
+| 18:30 | Yatsı namazı | (spordan sonra kılınır) |
+| 18:45 | 2. öğün | — |
 | 19:15 | Risale-i Nur (40 dk) | Spor 19:15–20:30 |
 | 20:00 | Oyun (45 dk) | — |
-| 20:45 | Serbest | Proteinli küçük öğün |
-| 21:00 | Serbest | Risale-i Nur (40 dk) |
+| 20:45 | **ALES (60 dk)** | Yatsı namazı, proteinli küçük öğün |
+| 21:00 | ← | Risale-i Nur (40 dk) |
 | 21:45 | Serbest | Oyun (45 dk) |
 | 23:00 | Uyku | ← |
 
@@ -37,10 +44,11 @@ Günlük sabitler: Kuran 30 dk · Kitap 30 dk · Risale-i Nur 40 dk · Oyun 45 d
 | 06:00–08:30 | Normal günle aynı (namaz, Kuran, kitap, uyku) | ← |
 | 09:00–18:00 | İş + kaylule, öğün yok | ← |
 | ~17:05 | İftar (keto, 1. ve 2. öğün tek seferde) | ← |
-| 18:30 | Yatsı | ← |
+| 18:00–19:00 | Serbest | **ALES (60 dk)** |
+| 18:30 | Yatsı | (spordan sonra kılınır) |
 | 19:15 | Risale-i Nur | Spor 19:15–20:30 |
 | 20:00 | Oyun | — |
-| 20:45 | Serbest | Proteinli küçük öğün |
+| 20:45 | **ALES (60 dk)** | Yatsı, proteinli küçük öğün |
 | 21:00 | Serbest | Risale-i Nur |
 | 21:45 | Serbest | Oyun |
 | 23:00 | Uyku | ← |
@@ -51,7 +59,8 @@ Günlük sabitler: Kuran 30 dk · Kitap 30 dk · Risale-i Nur 40 dk · Oyun 45 d
 |---|---|
 | 06:00–07:20 | Sabah namazı, Kuran, kitap |
 | 07:30–09:00 | Sabah uykusu (biraz uzun) |
-| 09:00–12:00 | Serbest (aile, ev işleri, dışarı) |
+| 09:30–10:30 | **ALES (60 dk)**, kafa dinç olduğu için soru çözümü |
+| 10:30–12:00 | Serbest (aile, ev işleri, dışarı) |
 | 12:00–13:00 | Kaylule |
 | 13:00 | Öğle namazı, 1. öğün |
 | 14:00–14:40 | Risale-i Nur |
@@ -75,7 +84,8 @@ Günlük sabitler: Kuran 30 dk · Kitap 30 dk · Risale-i Nur 40 dk · Oyun 45 d
 | 18:30 | Yatsı, 2. öğün |
 | 19:30 | Risale-i Nur |
 | 20:15 | Oyun |
-| 21:00 | Haftalık değerlendirme (kilo grafiği, hedefler) |
+| 21:00–22:00 | **ALES (60 dk)** |
+| 22:00 | Haftalık değerlendirme (kilo grafiği, hedefler) |
 | 23:00 | Uyku |
 
 ## Kilo takibi

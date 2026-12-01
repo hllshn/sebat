@@ -1,0 +1,123 @@
+<title>Sebat Logo Seçenekleri</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800&display=swap">
+<style>
+/* Layout: üç seçenek alt alta; her biri büyük logo + gerçek boyutlarda ikon önizlemesi */
+:root {
+  --bg: #F6F8F5; --fg: #10231B; --muted: #4F6158; --card: #FFFFFF; --line: #DCE5DF;
+  --emerald: #065F46; --amber: #F59E0B; --cream: #FEF3C7;
+  --home: #E7ECE9;
+  --font: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0D1613; --fg: #E8F0EC; --muted: #9DB0A6; --card: #15211C; --line: #24352D; --home: #1B2A24; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0D1613; --fg: #E8F0EC; --muted: #9DB0A6; --card: #15211C; --line: #24352D; --home: #1B2A24; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 880px; margin: 0 auto; padding-block: 32px 48px; display: grid; gap: 24px; }
+h1 { font-size: 1.75rem; font-weight: 800; margin: 0; text-wrap: balance; }
+.lead { color: var(--muted); margin: 0; max-width: 62ch; }
+.opt { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px;
+  display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 24px; align-items: center; }
+.big { width: 176px; height: 176px; border-radius: 40px; overflow: hidden; }
+.big svg, .sizes svg { display: block; width: 100%; height: 100%; }
+.tag { font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h2 { font-size: 1.35rem; margin: 2px 0 6px; }
+p { margin: 0; }
+.sizes { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; margin-top: 16px;
+  background: var(--home); border-radius: 12px; padding: 14px 16px; }
+.sizes figure { margin: 0; display: grid; justify-items: center; gap: 6px; font-size: .75rem; color: var(--muted); }
+.c64 { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; }
+.s56 { width: 56px; height: 56px; border-radius: 16px; overflow: hidden; }
+.c40 { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; }
+.c24 { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; }
+.note { color: var(--muted); font-size: .9rem; }
+@media (max-width: 560px) { .opt { grid-template-columns: 1fr; justify-items: start; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- 1: Selçuklu yıldızı içinde elif -->
+  <symbol id="l1" viewBox="0 0 108 108">
+    <rect width="108" height="108" fill="#065F46"/>
+    <g fill="none" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round">
+      <rect x="32" y="32" width="44" height="44"/>
+      <rect x="32" y="32" width="44" height="44" transform="rotate(45 54 54)"/>
+    </g>
+    <g fill="#FEF3C7">
+      <rect x="50.5" y="38" width="7" height="32" rx="3.5" transform="rotate(45 54 54)"/>
+      <rect x="50.5" y="38" width="7" height="32" rx="3.5" transform="rotate(-45 54 54)"/>
+    </g>
+  </symbol>
+  <!-- 2: Hilal ve yükselen basamaklar -->
+  <symbol id="l2" viewBox="0 0 108 108">
+    <rect width="108" height="108" fill="#065F46"/>
+    <mask id="m2"><rect width="108" height="108" fill="#fff"/><circle cx="64" cy="47" r="22" fill="#000"/></mask>
+    <circle cx="52" cy="55" r="27" fill="#F59E0B" mask="url(#m2)"/>
+    <g fill="#FEF3C7">
+      <rect x="55" y="60" width="6" height="10" rx="1.5"/>
+      <rect x="64" y="53" width="6" height="17" rx="1.5"/>
+      <rect x="73" y="45" width="6" height="25" rx="1.5"/>
+    </g>
+  </symbol>
+  <!-- 3: S harfi ve tek nokta -->
+  <symbol id="l3" viewBox="0 0 108 108">
+    <rect width="108" height="108" fill="#065F46"/>
+    <path d="M67 39 C61 32 42 32 42 44 C42 56 66 52 66 64 C66 77 46 77 40 70" fill="none" stroke="#FEF3C7" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="70" cy="76" r="5" fill="#F59E0B"/>
+  </symbol>
+</svg>
+
+<main>
+  <header style="display:grid;gap:8px">
+    <h1>Sebat için üç logo</h1>
+    <p class="lead">Üçü de uygulamanın renkleriyle çizildi: zümrüt yeşil zemin, kehribar vurgu, krem çizgi. Altlarında telefonda göreceğiniz gerçek boyutlar var. Android ikonu yuvarlak, kare ya da damla biçiminde kesebilir; hepsi bu kesimlere uygun.</p>
+  </header>
+
+  <section class="opt" aria-labelledby="t1">
+    <div class="big"><svg role="img" aria-label="Seçenek 1 logosu"><use href="#l1"/></svg></div>
+    <div>
+      <div class="tag">Seçenek 1</div>
+      <h2 id="t1">Yıldız ve X (seçilen)</h2>
+      <p>Kayseri'nin Selçuklu yapılarındaki sekiz köşeli yıldızın ortasında bir X.</p>
+      <div class="sizes">
+        <figure><div class="c64"><svg aria-hidden="true"><use href="#l1"/></svg></div>Ana ekran</figure>
+        <figure><div class="s56"><svg aria-hidden="true"><use href="#l1"/></svg></div>Kare kesim</figure>
+        <figure><div class="c40"><svg aria-hidden="true"><use href="#l1"/></svg></div>Ayarlar</figure>
+        <figure><div class="c24"><svg aria-hidden="true"><use href="#l1"/></svg></div>Bildirim</figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="opt" aria-labelledby="t2">
+    <div class="big"><svg role="img" aria-label="Seçenek 2 logosu"><use href="#l2"/></svg></div>
+    <div>
+      <div class="tag">Seçenek 2</div>
+      <h2 id="t2">Hilal ve Basamak</h2>
+      <p>Hilalin içinde yükselen üç basamak. Vakitlere bağlı bir düzen ve her gün bir adım ileri: ibadet, beden ve ilim.</p>
+      <div class="sizes">
+        <figure><div class="c64"><svg aria-hidden="true"><use href="#l2"/></svg></div>Ana ekran</figure>
+        <figure><div class="s56"><svg aria-hidden="true"><use href="#l2"/></svg></div>Kare kesim</figure>
+        <figure><div class="c40"><svg aria-hidden="true"><use href="#l2"/></svg></div>Ayarlar</figure>
+        <figure><div class="c24"><svg aria-hidden="true"><use href="#l2"/></svg></div>Bildirim</figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="opt" aria-labelledby="t3">
+    <div class="big"><svg role="img" aria-label="Seçenek 3 logosu"><use href="#l3"/></svg></div>
+    <div>
+      <div class="tag">Seçenek 3</div>
+      <h2 id="t3">S ve Nokta</h2>
+      <p>Sebat'ın S'si tek ve kesintisiz bir çizgiyle çizildi; yanında kehribar bir nokta. Akan bir gün ve sonunda konan nokta: bugünü tamamladım.</p>
+      <div class="sizes">
+        <figure><div class="c64"><svg aria-hidden="true"><use href="#l3"/></svg></div>Ana ekran</figure>
+        <figure><div class="s56"><svg aria-hidden="true"><use href="#l3"/></svg></div>Kare kesim</figure>
+        <figure><div class="c40"><svg aria-hidden="true"><use href="#l3"/></svg></div>Ayarlar</figure>
+        <figure><div class="c24"><svg aria-hidden="true"><use href="#l3"/></svg></div>Bildirim</figure>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Beğendiğiniz seçeneğin rengini, kalınlığını ya da öğelerini değiştirebilirim. İki seçeneği birleştirmek de mümkün.</p>
+</main>

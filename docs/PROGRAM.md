@@ -25,14 +25,14 @@ ALES dönüşümü:
 | 12:00–13:00 | Kaylule | ← |
 | 13:00 | Öğle namazı, 1. öğün | ← |
 | 13:30–18:00 | İş, ikindi ve akşam namazı arada | ← (17:30'da iş arasında hafif öğün) |
-| 18:00–19:00 | Serbest | **ALES (60 dk)** |
+| 18:00–19:00 | Aile vakti | **ALES (60 dk)** |
 | 18:30 | Yatsı namazı | (spordan sonra kılınır) |
 | 18:45 | 2. öğün | — |
 | 19:15 | Risale-i Nur (40 dk) | Spor 19:15–20:30 |
 | 20:00 | Oyun (45 dk) | — |
 | 20:45 | **ALES (60 dk)** | Yatsı namazı, proteinli küçük öğün |
 | 21:00 | ← | Risale-i Nur (40 dk) |
-| 21:45 | Serbest | Oyun (45 dk) |
+| 21:45 | Aile vakti | Oyun (45 dk) |
 | 23:00 | Uyku | ← |
 
 ## Oruçlu günler: Pazartesi, Perşembe
@@ -44,13 +44,13 @@ ALES dönüşümü:
 | 06:00–08:30 | Normal günle aynı (namaz, Kuran, kitap, uyku) | ← |
 | 09:00–18:00 | İş + kaylule, öğün yok | ← |
 | ~17:05 | İftar (keto, 1. ve 2. öğün tek seferde) | ← |
-| 18:00–19:00 | Serbest | **ALES (60 dk)** |
+| 18:00–19:00 | Aile vakti | **ALES (60 dk)** |
 | 18:30 | Yatsı | (spordan sonra kılınır) |
 | 19:15 | Risale-i Nur | Spor 19:15–20:30 |
 | 20:00 | Oyun | — |
 | 20:45 | **ALES (60 dk)** | Yatsı, proteinli küçük öğün |
-| 21:00 | Serbest | Risale-i Nur |
-| 21:45 | Serbest | Oyun |
+| 21:00 | Aile vakti | Risale-i Nur |
+| 21:45 | Aile vakti | Oyun |
 | 23:00 | Uyku | ← |
 
 ## Cumartesi (iş yok, spor var)
@@ -62,12 +62,12 @@ ALES dönüşümü:
 | 06:45–07:20 | Kitap |
 | 07:30–09:00 | Sabah uykusu (biraz uzun) |
 | 09:30–10:30 | **ALES (60 dk)**, kafa dinç olduğu için soru çözümü |
-| 10:30–12:00 | Serbest (aile, ev işleri, dışarı) |
+| 10:30–12:00 | Aile vakti (ev işleri, dışarı) |
 | 12:00–13:00 | Kaylule |
 | 13:00 | Öğle namazı, 1. öğün |
 | 14:00–14:40 | Risale-i Nur |
 | 15:00–15:45 | Oyun |
-| 16:00–18:00 | Serbest, haftalık alışveriş (keto listesi); ikindi ve akşam namazı arada |
+| 16:00–18:00 | Aile vakti, haftalık alışveriş (keto listesi); ikindi ve akşam namazı arada |
 | 18:15 | Hafif öğün |
 | 19:15–20:30 | Spor |
 | 20:45 | Yatsı namazı, proteinli küçük öğün |
@@ -90,6 +90,7 @@ ALES dönüşümü:
 | 20:15 | Oyun |
 | 21:00–22:00 | **ALES (60 dk)** |
 | 22:00 | Haftalık değerlendirme (kilo grafiği, hedefler) |
+| 22:15–23:00 | Aile vakti |
 | 23:00 | Uyku |
 
 ## Kilo takibi

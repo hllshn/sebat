@@ -57,7 +57,9 @@ ALES dönüşümü:
 
 | Saat | Program |
 |---|---|
-| 06:00–07:20 | Sabah namazı, Kuran, kitap |
+| 06:00 | Uyanış, sabah namazı |
+| 06:15–06:45 | Kuran |
+| 06:45–07:20 | Kitap |
 | 07:30–09:00 | Sabah uykusu (biraz uzun) |
 | 09:30–10:30 | **ALES (60 dk)**, kafa dinç olduğu için soru çözümü |
 | 10:30–12:00 | Serbest (aile, ev işleri, dışarı) |
@@ -65,17 +67,19 @@ ALES dönüşümü:
 | 13:00 | Öğle namazı, 1. öğün |
 | 14:00–14:40 | Risale-i Nur |
 | 15:00–15:45 | Oyun |
-| 16:00–18:00 | Serbest, haftalık alışveriş (keto listesi) |
+| 16:00–18:00 | Serbest, haftalık alışveriş (keto listesi); ikindi ve akşam namazı arada |
 | 18:15 | Hafif öğün |
 | 19:15–20:30 | Spor |
-| 20:45 | Proteinli küçük öğün |
+| 20:45 | Yatsı namazı, proteinli küçük öğün |
 | 23:00 | Uyku |
 
 ## Pazar (Dr. Forte, 8 saat)
 
 | Saat | Program |
 |---|---|
-| 06:00–07:20 | Sabah namazı, Kuran, kitap |
+| 06:00 | Uyanış, sabah namazı |
+| 06:15–06:45 | Kuran |
+| 06:45–07:20 | Kitap |
 | 07:30–08:30 | Sabah uykusu |
 | 09:00–12:00 | **Dr. Forte** (3 saat) |
 | 12:00–13:00 | Kaylule |

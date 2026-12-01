@@ -7,6 +7,8 @@ import 'prayer/prayer_repo.dart';
 import 'program/done_store.dart';
 import 'program/models.dart';
 import 'today/today_screen.dart';
+import 'weight/weight_screen.dart';
+import 'weight/weight_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +46,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   late final repo = PrayerRepo(widget.prefs);
   late final done = DoneStore(widget.prefs);
+  late final weights = WeightStore(widget.prefs);
   int _tab = 0;
 
   void _openMeal(Meal meal) => setState(() => _tab = 2);
@@ -52,7 +55,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final pages = [
       TodayScreen(repo: repo, done: done, onOpenMeal: _openMeal, initialDay: widget.day),
-      const Center(child: Text('Kilo')),
+      WeightScreen(store: weights),
       const Center(child: Text('Mutfak')),
     ];
     return Scaffold(

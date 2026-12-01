@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sebat/core/clock.dart';
 import 'package:sebat/main.dart';
@@ -14,5 +15,26 @@ void main() {
     expect(find.text('Kilo'), findsOneWidget);
     expect(find.text('Mutfak'), findsOneWidget);
     expect(find.text('Uyanış, sabah namazı'), findsOneWidget);
+  });
+
+  testWidgets('kilo girişi: hatalı değerde alan altında uyarı, virgüllü değer kaydedilir', (tester) async {
+    initClock();
+    SharedPreferences.setMockInitialValues({'setupDone': true, 'diyanetSyncedOn': dateKey(nowTr())});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(SebatApp(prefs: prefs));
+    await tester.tap(find.text('Kilo'));
+    await tester.pumpAndSettle();
+    expect(find.text('105.5'), findsOneWidget);
+    await tester.tap(find.text('Bugünkü kiloyu gir'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('kgField')), 'abc');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pump();
+    expect(find.textContaining('30 ile 300'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('kgField')), '104,8');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('104.8'), findsNWidgets(2)); // son kilo + 7 günlük ortalama
+    expect(find.text('Başlangıçtan −0.7 kg'), findsOneWidget);
   });
 }

@@ -6,12 +6,13 @@ plugins {
 
 android {
     namespace = "com.xelil.sebat"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // flutter_local_notifications 23 ve androidx.core 1.19 en az 37 istiyor
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -31,8 +32,7 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // shortcut: release debug anahtarıyla imzalı (elden kurulum için yeterli); mağazaya yüklemeden önce gerçek keystore ekle.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -46,4 +46,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

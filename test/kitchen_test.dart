@@ -1,0 +1,51 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sebat/kitchen/kitchen.dart';
+import 'package:sebat/kitchen/recipes.dart';
+import 'package:sebat/program/models.dart';
+
+void main() {
+  test('en az 40 tarif, kimlikler tekil', () {
+    expect(recipes.length, greaterThanOrEqualTo(40));
+    expect(recipes.map((r) => r.id).toSet().length, recipes.length);
+  });
+
+  test('keto: porsiyon başı net karbonhidrat 10 g altında, yasak malzeme yok', () {
+    const forbidden = {'pirinç', 'bulgur', 'patates', 'ekmek', 'un', 'şeker', 'makarna', 'bal'};
+    for (final r in recipes) {
+      expect(r.netCarbG, lessThanOrEqualTo(10), reason: r.title);
+      for (final (name, _) in r.ingredients) {
+        expect(forbidden.contains(name), isFalse, reason: '${r.title}: $name');
+      }
+      expect(r.steps, isNotEmpty, reason: r.title);
+      expect(r.meals, isNotEmpty, reason: r.title);
+    }
+  });
+
+  test('her öğün için en az 5 tarif', () {
+    for (final m in Meal.values) {
+      expect(recipes.where((r) => r.meals.contains(m)).length, greaterThanOrEqualTo(5), reason: m.label);
+    }
+  });
+
+  test('malzeme listesi temel malzemeleri içermez', () {
+    expect(allIngredients, isNot(contains('tuz')));
+    expect(allIngredients, isNot(contains('zeytinyağı')));
+    expect(allIngredients, contains('yumurta'));
+    expect(allIngredients, orderedEquals([...allIngredients]..sort()));
+  });
+
+  test('malzemeye göre sıralama: menemen ilk, 2 eksikten fazlası elenir', () {
+    final ranked = rankByIngredients(recipes, {'yumurta', 'domates', 'biber'});
+    expect(ranked.first.$1.id, 'menemen');
+    expect(ranked.first.$2, 0);
+    expect(ranked.every((e) => e.$2 <= 2), isTrue);
+    for (var i = 1; i < ranked.length; i++) {
+      expect(ranked[i].$2, greaterThanOrEqualTo(ranked[i - 1].$2));
+    }
+  });
+
+  test('missingFor eksik malzemeleri adıyla verir', () {
+    final menemen = recipes.firstWhere((r) => r.id == 'menemen');
+    expect(missingFor(menemen, {'yumurta', 'domates'}), ['biber']);
+  });
+}

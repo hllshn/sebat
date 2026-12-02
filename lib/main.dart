@@ -1,121 +1,150 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'core/clock.dart';
+import 'notify/notifier.dart';
+import 'setup/setup_screen.dart';
+import 'core/theme.dart';
+import 'kitchen/kitchen_screen.dart';
+import 'prayer/prayer_repo.dart';
+import 'program/done_store.dart';
+import 'program/models.dart';
+import 'today/today_screen.dart';
+import 'weight/weight_screen.dart';
+import 'weight/weight_store.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  initClock();
+  final prefs = await SharedPreferences.getInstance();
+  final notifier = Notifier();
+  await notifier.init();
+  runApp(SebatApp(prefs: prefs, notifier: notifier));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class SebatApp extends StatefulWidget {
+  const SebatApp({super.key, required this.prefs, this.day, this.notifier});
+  final SharedPreferences prefs;
 
-  // This widget is the root of your application.
+  /// Testlerde null: bildirim eklentisi yok.
+  final Notifier? notifier;
+
+  /// Testler için başlangıç günü; uygulamada bugün.
+  final DateTime? day;
+
+  @override
+  State<SebatApp> createState() => _SebatAppState();
+}
+
+class _SebatAppState extends State<SebatApp> {
+  late bool _setupDone = widget.prefs.getBool('setupDone') ?? false;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Sebat',
+        debugShowCheckedModeBanner: false,
+        theme: sebatTheme(Brightness.light),
+        darkTheme: sebatTheme(Brightness.dark),
+        home: !_setupDone && widget.notifier != null
+            ? SetupScreen(
+                notifier: widget.notifier!,
+                onDone: () async {
+                  await widget.prefs.setBool('setupDone', true);
+                  setState(() => _setupDone = true);
+                },
+              )
+            : HomeShell(prefs: widget.prefs, day: widget.day, notifier: widget.notifier),
+      );
+}
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key, required this.prefs, this.day, this.notifier});
+  final SharedPreferences prefs;
+  final DateTime? day;
+  final Notifier? notifier;
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
+  late final repo = PrayerRepo(widget.prefs);
+  late final done = DoneStore(widget.prefs);
+  late final weights = WeightStore(widget.prefs);
+  final _meal = ValueNotifier<Meal?>(null);
+  bool _notifOff = false;
+  int _tab = 0;
+
+  void _openMeal(Meal meal) {
+    _meal.value = meal;
+    setState(() => _tab = 2);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _reschedule(force: true);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _meal.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _reschedule();
+  }
+
+  /// Açılışta ve her günün ilk dönüşünde önümüzdeki 7 günü yeniden planlar.
+  Future<void> _reschedule({bool force = false}) async {
+    final n = widget.notifier;
+    if (n == null) return;
+    final off = !await n.enabled();
+    if (mounted && off != _notifOff) setState(() => _notifOff = off);
+    final today = dateKey(nowTr());
+    if (!force && widget.prefs.getString('scheduledOn') == today) return;
+    await repo.sync();
+    await n.scheduleWeek(repo);
+    await widget.prefs.setString('scheduledOn', today);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final pages = [
+      TodayScreen(repo: repo, done: done, onOpenMeal: _openMeal, initialDay: widget.day),
+      WeightScreen(store: weights),
+      KitchenScreen(meal: _meal),
+    ];
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+      body: Column(children: [
+        if (_notifOff)
+          MaterialBanner(
+            content: const Text('Bildirimler kapalı, hatırlatmalar gelmez.'),
+            leading: const Icon(Icons.notifications_off_outlined),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  await widget.notifier!.requestPermission();
+                  await _reschedule(force: true);
+                },
+                child: const Text('Aç'),
+              ),
+            ],
+          ),
+        Expanded(child: IndexedStack(index: _tab, children: pages)),
+      ]),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: 'Bugün'),
+          NavigationDestination(icon: Icon(Icons.monitor_weight_outlined), selectedIcon: Icon(Icons.monitor_weight), label: 'Kilo'),
+          NavigationDestination(icon: Icon(Icons.restaurant_menu_outlined), selectedIcon: Icon(Icons.restaurant_menu), label: 'Mutfak'),
+        ],
       ),
     );
   }

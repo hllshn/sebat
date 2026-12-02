@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.xelil.sebat"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // flutter_local_notifications 23 ve androidx.core 1.19 en az 37 istiyor
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

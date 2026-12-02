@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/clock.dart';
+import 'notify/notifier.dart';
+import 'setup/setup_screen.dart';
 import 'core/theme.dart';
 import 'prayer/prayer_repo.dart';
 import 'program/done_store.dart';
@@ -14,15 +16,27 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   initClock();
   final prefs = await SharedPreferences.getInstance();
-  runApp(SebatApp(prefs: prefs));
+  final notifier = Notifier();
+  await notifier.init();
+  runApp(SebatApp(prefs: prefs, notifier: notifier));
 }
 
-class SebatApp extends StatelessWidget {
-  const SebatApp({super.key, required this.prefs, this.day});
+class SebatApp extends StatefulWidget {
+  const SebatApp({super.key, required this.prefs, this.day, this.notifier});
   final SharedPreferences prefs;
+
+  /// Testlerde null: bildirim eklentisi yok.
+  final Notifier? notifier;
 
   /// Testler için başlangıç günü; uygulamada bugün.
   final DateTime? day;
+
+  @override
+  State<SebatApp> createState() => _SebatAppState();
+}
+
+class _SebatAppState extends State<SebatApp> {
+  late bool _setupDone = widget.prefs.getBool('setupDone') ?? false;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -30,26 +44,64 @@ class SebatApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: sebatTheme(Brightness.light),
         darkTheme: sebatTheme(Brightness.dark),
-        home: HomeShell(prefs: prefs, day: day),
+        home: !_setupDone && widget.notifier != null
+            ? SetupScreen(
+                notifier: widget.notifier!,
+                onDone: () async {
+                  await widget.prefs.setBool('setupDone', true);
+                  setState(() => _setupDone = true);
+                },
+              )
+            : HomeShell(prefs: widget.prefs, day: widget.day, notifier: widget.notifier),
       );
 }
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.prefs, this.day});
+  const HomeShell({super.key, required this.prefs, this.day, this.notifier});
   final SharedPreferences prefs;
   final DateTime? day;
+  final Notifier? notifier;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   late final repo = PrayerRepo(widget.prefs);
   late final done = DoneStore(widget.prefs);
   late final weights = WeightStore(widget.prefs);
   int _tab = 0;
 
   void _openMeal(Meal meal) => setState(() => _tab = 2);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _reschedule(force: true);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _reschedule();
+  }
+
+  /// Açılışta ve her günün ilk dönüşünde önümüzdeki 7 günü yeniden planlar.
+  Future<void> _reschedule({bool force = false}) async {
+    final n = widget.notifier;
+    if (n == null) return;
+    final today = dateKey(nowTr());
+    if (!force && widget.prefs.getString('scheduledOn') == today) return;
+    await repo.sync();
+    await n.scheduleWeek(repo);
+    await widget.prefs.setString('scheduledOn', today);
+  }
 
   @override
   Widget build(BuildContext context) {

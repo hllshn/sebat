@@ -32,8 +32,7 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // shortcut: release debug anahtarıyla imzalı (elden kurulum için yeterli); mağazaya yüklemeden önce gerçek keystore ekle.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

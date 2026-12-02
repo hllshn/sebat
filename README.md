@@ -1,17 +1,15 @@
-# sebat
+# Sebat
 
-Sebat - günlük düzen, keto, ibadet ve kilo takibi
+Günlük düzen uygulaması (Android): vakitlere göre akan program, hatırlatmalar, kilo/VKİ takibi ve keto tarifler. Kayseri için ayarlıdır.
 
-## Getting Started
+- Program: `docs/PROGRAM.md`
+- Tasarım: `docs/superpowers/specs/2026-12-02-sebat-v0.2-design.md`
 
-This project is a starting point for a Flutter application.
+## Telefona kurulum
+1. `flutter build apk --release`
+2. `build/app/outputs/flutter-apk/app-release.apk` dosyasını telefona at (USB ya da dosya paylaşımı).
+3. Telefonda dosyaya dokun, "bilinmeyen kaynaklardan yüklemeye" izin ver, kur.
+4. İlk açılıştaki kurulum ekranındaki 4 adımı tamamla.
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Geliştirme
+`flutter test` · `flutter analyze` · Sürüm: `pubspec.yaml` `X.Y.Z+N` = git tag `vX.Y.Z`, değişiklikler `CHANGELOG.md`.

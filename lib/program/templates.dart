@@ -91,6 +91,12 @@ void _work(DayBuilder b, {bool ogun1 = true}) {
 void _ales(DayBuilder b, tz.TZDateTime at, [int min = 60]) =>
     b.add('ALES · ${alesSubject(b.day.weekday)}', SlotKind.ales, at, min: min, id: 'ales');
 
+/// Oyun, 23:00 uykusuna kadar sığdığı kadar (en fazla 45 dk); 15 dk'dan azsa o gün yok.
+void _oyunUntilSleep(DayBuilder b, tz.TZDateTime start) {
+  final left = b.c(23, 0).difference(start).inMinutes;
+  if (left >= 15) b.add('Oyun', SlotKind.oyun, start, min: left < 45 ? left : 45, id: 'oyun');
+}
+
 void _sleep(DayBuilder b) => b.add('Uyku', SlotKind.uyku, b.c(23, 0), id: 'uyku');
 
 /// Spor akşamı (Salı, Perşembe, Cumartesi): 19:15 spor, 20:45 yatsı, ardından protein, Risale, oyun.
@@ -185,16 +191,20 @@ void fillTemplate(DayBuilder b, DayType type) {
         _work(b, ogun1: false);
       }
       _ikindiAksam(b, iftar: true);
-      b.add('Aile vakti', SlotKind.aile, b.c(18, 30), min: 45);
+      final aile = t.aksam.add(const Duration(minutes: 20));
+      b.add('Aile vakti', SlotKind.aile, aile, min: t.yatsi.difference(aile).inMinutes);
       b.add('Yatsı ve teravih', SlotKind.namaz, t.yatsi, min: 40, id: 'namaz-yatsi');
-      // Teravih uzarsa Risale onun ardından başlar.
-      final risale = _later(b.c(20, 0), t.yatsi.add(const Duration(minutes: 40)));
-      b.add('Risale-i Nur', SlotKind.risale, risale, min: 40, id: 'risale');
-      _ales(b, b.c(20, 45));
-      b.add('Oyun', SlotKind.oyun, b.c(21, 45), min: 45, id: 'oyun');
+      // Teravih bitince sırayla: Risale → ALES → (Pazar: değerlendirme) → oyun, 23:00'e sığdığı kadar.
+      var next = _later(b.c(20, 0), t.yatsi.add(const Duration(minutes: 40)));
+      b.add('Risale-i Nur', SlotKind.risale, next, min: 40, id: 'risale');
+      next = next.add(const Duration(minutes: 40));
+      _ales(b, next);
+      next = next.add(const Duration(minutes: 60));
       if (type == DayType.ramazanPazar) {
-        b.add('Haftalık değerlendirme', SlotKind.diger, b.c(22, 30), min: 15, id: 'degerlendirme');
+        b.add('Haftalık değerlendirme', SlotKind.diger, next, min: 15, id: 'degerlendirme');
+        next = next.add(const Duration(minutes: 15));
       }
+      _oyunUntilSleep(b, next);
     case DayType.ramazanSpor:
       _sahur(b);
       final saturday = b.day.weekday == DateTime.saturday;
@@ -209,12 +219,19 @@ void fillTemplate(DayBuilder b, DayType type) {
         _work(b, ogun1: false);
       }
       _ikindiAksam(b, iftar: true, hafifIftar: true);
-      _ales(b, b.c(18, 10), 55);
+      // ALES iftardan 15 dk sonra, spordan önce; 30 dk'dan az yer kalırsa (Ramazan sonu) teravihten sonraya, oyunun yerine.
+      final alesStart = t.aksam.add(const Duration(minutes: 15));
+      final window = b.c(19, 10).difference(alesStart).inMinutes;
+      if (window >= 30) _ales(b, alesStart, window < 55 ? window : 55);
       b.add('Spor', SlotKind.spor, b.c(19, 15), min: 75, id: 'spor');
       b.add('Proteinli öğün', SlotKind.ogun, b.c(20, 45), meal: Meal.sporSonrasi, id: 'protein');
       b.add('Yatsı ve teravih (evde)', SlotKind.namaz, b.c(20, 50), min: 40, id: 'namaz-yatsi');
       b.add('Risale-i Nur', SlotKind.risale, b.c(21, 30), min: 40, id: 'risale');
-      b.add('Oyun', SlotKind.oyun, b.c(22, 10), min: 45, id: 'oyun');
+      if (window >= 30) {
+        b.add('Oyun', SlotKind.oyun, b.c(22, 10), min: 45, id: 'oyun');
+      } else {
+        _ales(b, b.c(22, 10), 45);
+      }
     case DayType.bayram:
       _morning(b, napEndHour: 9, napEndMin: 0);
       b.add('Aile vakti (bayramlaşma)', SlotKind.aile, b.c(9, 30), min: 150);

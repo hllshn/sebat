@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sebat/core/clock.dart';
 import 'package:sebat/main.dart';
+import 'package:sebat/notify/notifier.dart';
+import 'package:sebat/prayer/prayer_repo.dart';
 import 'package:sebat/today/today_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -53,4 +55,23 @@ void main() {
     final chip = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '1. öğün'));
     expect(chip.selected, isTrue);
   });
+
+  testWidgets('bildirim izni kapalıysa uyarı ve aç düğmesi görünür', (tester) async {
+    initClock();
+    SharedPreferences.setMockInitialValues({'setupDone': true, 'diyanetSyncedOn': dateKey(nowTr())});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(SebatApp(prefs: prefs, notifier: _OffNotifier()));
+    await tester.pumpAndSettle();
+    expect(find.text('Bildirimler kapalı, hatırlatmalar gelmez.'), findsOneWidget);
+    expect(find.text('Aç'), findsOneWidget);
+  });
+}
+
+class _OffNotifier extends Notifier {
+  @override
+  Future<bool> enabled() async => false;
+  @override
+  Future<bool> requestPermission() async => false;
+  @override
+  Future<int> scheduleWeek(PrayerRepo repo) async => 0;
 }

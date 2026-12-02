@@ -72,6 +72,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   late final done = DoneStore(widget.prefs);
   late final weights = WeightStore(widget.prefs);
   final _meal = ValueNotifier<Meal?>(null);
+  bool _notifOff = false;
   int _tab = 0;
 
   void _openMeal(Meal meal) {
@@ -102,6 +103,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Future<void> _reschedule({bool force = false}) async {
     final n = widget.notifier;
     if (n == null) return;
+    final off = !await n.enabled();
+    if (mounted && off != _notifOff) setState(() => _notifOff = off);
     final today = dateKey(nowTr());
     if (!force && widget.prefs.getString('scheduledOn') == today) return;
     await repo.sync();
@@ -117,7 +120,23 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       KitchenScreen(meal: _meal),
     ];
     return Scaffold(
-      body: IndexedStack(index: _tab, children: pages),
+      body: Column(children: [
+        if (_notifOff)
+          MaterialBanner(
+            content: const Text('Bildirimler kapalı, hatırlatmalar gelmez.'),
+            leading: const Icon(Icons.notifications_off_outlined),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  await widget.notifier!.requestPermission();
+                  await _reschedule(force: true);
+                },
+                child: const Text('Aç'),
+              ),
+            ],
+          ),
+        Expanded(child: IndexedStack(index: _tab, children: pages)),
+      ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),

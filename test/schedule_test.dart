@@ -105,11 +105,12 @@ void main() {
     }
   });
 
-  test('ramazan spor günü: hafif iftar, ALES 55 dk 18:10, yatsı ve teravih spordan sonra', () {
+  test('ramazan spor günü: hafif iftar, ALES iftar+15 ile spor arasında, yatsı ve teravih spordan sonra', () {
     final d = DateTime(2027, 2, 16);
     final items = buildDay(d, calculateTimes(d), DayType.ramazanSpor);
     final ales = byId(items, 'ales');
-    expect([hm(ales.start), ales.duration!.inMinutes], ['18:10', 55]);
+    expect(ales.start, byId(items, 'iftar').start.add(const Duration(minutes: 15)));
+    expect(ales.end.isAfter(trAt(d, 19, 10)), isFalse);
     expect(byId(items, 'iftar').meal, Meal.iftar);
     expect(byId(items, 'namaz-yatsi').start.isAfter(byId(items, 'spor').end), isTrue);
     expect(items.where((i) => i.meal == Meal.ogun1), isEmpty);
@@ -125,5 +126,30 @@ void main() {
   test('ALES dönüşümü', () {
     expect([for (var w = 1; w <= 7; w++) alesSubject(w)],
         ['Sayısal', 'Sözel', 'Soru çözümü', 'Sayısal', 'Sözel', 'Soru çözümü', 'Yabancı Dil']);
+  });
+
+  test('Ramazan akşamları gerçek vakitlerle çakışmaz (8 Şubat – 9 Mart)', () {
+    const evening = {SlotKind.risale, SlotKind.ales, SlotKind.oyun, SlotKind.spor};
+    for (var d = DateTime(2027, 2, 8); !d.isAfter(DateTime(2027, 3, 9)); d = DateTime(d.year, d.month, d.day + 1)) {
+      final type = dayTypeFor(d, null);
+      expect(type.isRamadan, isTrue, reason: dateKey(d));
+      final items = buildDay(d, calculateTimes(d), type);
+      final iftar = byId(items, 'iftar');
+      final ales = byId(items, 'ales');
+      expect(ales.start.isBefore(iftar.start.add(const Duration(minutes: 15))), isFalse,
+          reason: '${dateKey(d)} ALES ${hm(ales.start)} iftar ${hm(iftar.start)}');
+      final yatsi = byId(items, 'namaz-yatsi');
+      final blocks = [...items.where((i) => evening.contains(i.kind)), yatsi];
+      for (final a in blocks) {
+        for (final b in blocks) {
+          if (identical(a, b)) continue;
+          final overlap = a.start.isBefore(b.end) && b.start.isBefore(a.end);
+          expect(overlap, isFalse, reason: '${dateKey(d)} ${a.title} ${hm(a.start)}-${hm(a.end)} / ${b.title} ${hm(b.start)}-${hm(b.end)}');
+        }
+      }
+      for (final i in items) {
+        expect(i.end.isAfter(trAt(d, 23, 0)), isFalse, reason: '${dateKey(d)} ${i.title} 23:00 sonrası');
+      }
+    }
   });
 }

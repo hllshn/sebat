@@ -115,6 +115,8 @@ ALES konusu ve gün tipi (spor) normal haftadaki gibi.
 | 22:10–22:55 | — | Oyun |
 | 23:00 | Uyku | ← |
 
+**Gerçek vakitlere göre (uygulamadaki kural):** Ramazan'da iftar 18:14 → 18:46'ya kayar. Spor günlerinde ALES iftardan 15 dk sonra başlar ve 19:10'da biter (en fazla 55 dk); 30 dk'dan az yer kalırsa (Ramazan'ın sonu) ALES 22:10'a, oyunun yerine geçer. Normal günlerde teravihten sonra sırayla Risale → ALES → oyun gelir; oyun 23:00'e sığdığı kadardır.
+
 ## Ramazan Bayramı (~3 gün, tarih doğrulanacak)
 İş, ALES, Dr. Forte ve spor yok. Sabah düzeni (namaz, Kuran, kitap) ve namazlar aynı; kaylule 12:00–13:00;
 2 keto öğün (13:00 ve 18:45); Risale ve oyun akşam; günün geri kalanı **Aile vakti**.

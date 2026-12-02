@@ -67,6 +67,9 @@ class Notifier {
     ),
   );
 
+  /// alarmClock: Doze'da ertelenmez (sabahki art arda hatırlatmalar için şart).
+  static const _mode = AndroidScheduleMode.alarmClock;
+
   Future<void> init() => _plugin.initialize(
         settings: const InitializationSettings(android: AndroidInitializationSettings('ic_stat_sebat')),
       );
@@ -78,7 +81,7 @@ class Notifier {
 
   Future<bool> enabled() async => await _android?.areNotificationsEnabled() ?? false;
 
-  /// Bugünden itibaren 7 günü baştan planlar.
+  /// Bugünden itibaren 7 günü baştan planlar; planlanabilen bildirim sayısını döner.
   Future<int> scheduleWeek(PrayerRepo repo) async {
     final now = nowTr();
     final days = [
@@ -90,18 +93,23 @@ class Notifier {
         }(),
     ];
     final plan = planNotifications(days, now);
-    await _plugin.cancelAll();
+    // Tepsideki (gösterilmiş) bildirimlere dokunma, sadece bekleyenleri sil.
+    await _plugin.cancelAllPendingNotifications();
+    var ok = 0;
     for (final p in plan) {
-      await _plugin.zonedSchedule(
-        id: p.id,
-        scheduledDate: p.at,
-        notificationDetails: _details,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        title: p.title,
-        body: p.body,
-      );
+      try {
+        await _plugin.zonedSchedule(
+          id: p.id,
+          scheduledDate: p.at,
+          notificationDetails: _details,
+          androidScheduleMode: _mode,
+          title: p.title,
+          body: p.body,
+        );
+        ok++;
+      } catch (_) {/* biri başarısız olsa da diğerleri planlansın */}
     }
-    return plan.length;
+    return ok;
   }
 
   /// Kurulum ekranındaki deneme: 1 dakika sonra bildirim.
@@ -109,7 +117,7 @@ class Notifier {
         id: 1,
         scheduledDate: nowTr().add(const Duration(minutes: 1)),
         notificationDetails: _details,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        androidScheduleMode: _mode,
         title: 'Sebat deneme bildirimi',
         body: 'Bunu görüyorsan hatırlatmalar çalışıyor.',
       );

@@ -5,6 +5,7 @@ import 'core/clock.dart';
 import 'notify/notifier.dart';
 import 'setup/setup_screen.dart';
 import 'core/theme.dart';
+import 'kitchen/kitchen_screen.dart';
 import 'prayer/prayer_repo.dart';
 import 'program/done_store.dart';
 import 'program/models.dart';
@@ -70,9 +71,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   late final repo = PrayerRepo(widget.prefs);
   late final done = DoneStore(widget.prefs);
   late final weights = WeightStore(widget.prefs);
+  final _meal = ValueNotifier<Meal?>(null);
   int _tab = 0;
 
-  void _openMeal(Meal meal) => setState(() => _tab = 2);
+  void _openMeal(Meal meal) {
+    _meal.value = meal;
+    setState(() => _tab = 2);
+  }
 
   @override
   void initState() {
@@ -84,6 +89,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _meal.dispose();
     super.dispose();
   }
 
@@ -108,7 +114,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     final pages = [
       TodayScreen(repo: repo, done: done, onOpenMeal: _openMeal, initialDay: widget.day),
       WeightScreen(store: weights),
-      const Center(child: Text('Mutfak')),
+      KitchenScreen(meal: _meal),
     ];
     return Scaffold(
       body: IndexedStack(index: _tab, children: pages),

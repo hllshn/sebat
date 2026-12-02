@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sebat/core/clock.dart';
 import 'package:sebat/main.dart';
+import 'package:sebat/today/today_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -36,5 +37,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('104.8'), findsNWidgets(2)); // son kilo + 7 günlük ortalama
     expect(find.text('Başlangıçtan −0.7 kg'), findsOneWidget);
+  });
+
+  testWidgets('öğün satırındaki tarif düğmesi Mutfak\'ı o öğünle açar', (tester) async {
+    initClock();
+    SharedPreferences.setMockInitialValues({'setupDone': true, 'diyanetSyncedOn': dateKey(nowTr())});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(SebatApp(prefs: prefs, day: DateTime(2026, 12, 4)));
+    await tester.pump();
+    await tester.scrollUntilVisible(find.byTooltip('Tarifler'), 200,
+        scrollable: find.descendant(of: find.byType(TodayScreen), matching: find.byType(Scrollable)).first);
+    await tester.tap(find.byTooltip('Tarifler').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Keto mutfak'), findsOneWidget);
+    final chip = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '1. öğün'));
+    expect(chip.selected, isTrue);
   });
 }

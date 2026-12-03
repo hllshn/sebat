@@ -1,15 +1,94 @@
+<div align="center">
+
+<img src="assets/logo.svg" width="120" alt="Sebat logosu" />
+
 # Sebat
 
-Günlük düzen uygulaması (Android): vakitlere göre akan program, hatırlatmalar, kilo/VKİ takibi ve keto tarifler. Kayseri için ayarlıdır.
+**Vakitlere göre akan bir gün, adım adım verilen kilolar, bitirilen kitaplar.**
 
-- Program: `docs/PROGRAM.md`
-- Tasarım: `docs/superpowers/specs/2026-12-02-sebat-v0.2-design.md`
+*Sebat: bir yolda sağlam durmak, vazgeçmemek.*
 
-## Telefona kurulum
-1. `flutter build apk --release`
-2. `build/app/outputs/flutter-apk/app-release.apk` dosyasını telefona at (USB ya da dosya paylaşımı).
-3. Telefonda dosyaya dokun, "bilinmeyen kaynaklardan yüklemeye" izin ver, kur.
-4. İlk açılıştaki kurulum ekranındaki 4 adımı tamamla.
+![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-0.3.0-065F46?style=flat-square)
+![Android](https://img.shields.io/badge/Android-uygulama-F59E0B?style=flat-square&logo=android&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-Dart-065F46?style=flat-square&logo=flutter&logoColor=white)
+![Testler](https://img.shields.io/badge/test-48%20ge%C3%A7iyor-059669?style=flat-square)
 
-## Geliştirme
-`flutter test` · `flutter analyze` · Sürüm: `pubspec.yaml` `X.Y.Z+N` = git tag `vX.Y.Z`, değişiklikler `CHANGELOG.md`.
+</div>
+
+---
+
+<table>
+<tr>
+<td width="46%" align="center">
+<img src="docs/screenshots/bugun.png" width="300" alt="Bugün ekranı: kilo kartı, sıradaki madde ve geri sayım, seviye kartı" />
+</td>
+<td>
+
+### Ne yapar?
+
+⚖️ **Kilo hep önde.** Her ekranın başında büyük kilo kartı var: hedefe ilerleme, üst üste tartılan gün serisi, son tartıdaki fark. Kilo 10 gram hassasiyetle gün gün kaydedilir. Bir önceki tartıdan fazlaysa uygulama uyarır.
+
+🕰️ **Vakitlere göre akan program.** Gün, Diyanet'in Kayseri namaz vakitlerine göre kurulur: namaz, Kuran, okuma, iş, kaylule, spor, ALES, aile vakti. Uygulamayı açınca şu anki iş, sıradaki iş ve saniye saniye geri sayım görünür.
+
+🌙 **Oruç ve Ramazan.** Pazartesi-Perşembe orucu, sahur ve iftar. Ramazan başlangıcı uygulamadan seçilir, program o günden itibaren teravihli Ramazan düzenine ve bayrama geçer.
+
+📚 **Kitaplık.** Risale-i Nur külliyatı ve diğer kitaplar ayrı raflarda. Kaldığın sayfa, kapak fotoğrafı, "bitti" işareti ve Bitirdiklerim rafı.
+
+🏆 **Puan ve rozetler.** İşaretlenen her madde puan kazandırır. Seviyeler Mübtedi'den Kâmil'e kadar gider, 18 rozet var, mükemmel güne bonus verilir.
+
+🥑 **Keto mutfak.** 46 tarif, öğüne göre filtre, elindeki malzemeye göre öneri.
+
+</td>
+</tr>
+</table>
+
+## 📱 Ana ekran widget'ı
+
+Bugünün altı vakti, sıradaki vakit vurgulu ve ona kalan süre saniye saniye görünür. Widget'ta programdaki şu anki iş ve sonraki iş de yazar. Vakit girince ya da yeni bir madde başlayınca widget kendini yeniler.
+
+> Ana ekranda boş yere basılı tut › **Widget'lar** › **Sebat** › *Namaz vakitleri*
+
+## 🔔 Bildirimler
+
+Bildirim az ve öz: sadece her gün **10:00'da tartı hatırlatması** gelir. Programın geri kalanı uygulamada ve widget'ta.
+
+## 📦 Telefona kurulum
+
+```bash
+flutter build apk --release
+```
+
+1. `build/app/outputs/flutter-apk/app-release.apk` dosyasını telefona at (USB, kablosuz `adb install -r` ya da dosya paylaşımı).
+2. Telefonda dosyaya dokun, "bilinmeyen kaynaklardan yüklemeye" izin ver, kur.
+3. İlk açılıştaki kurulum ekranında bildirim iznini ver; Xiaomi'de pil kısıtlamasını kaldır ve otomatik başlatmayı aç.
+
+## 🛠️ Geliştirme
+
+```bash
+flutter test      # 48 test
+flutter analyze
+```
+
+| Klasör | İçerik |
+|---|---|
+| `lib/today` | Bugün ekranı, sıradaki madde, geri sayım |
+| `lib/program` | Gün tipleri ve günlük şablonlar ([`docs/PROGRAM.md`](docs/PROGRAM.md)) |
+| `lib/prayer` | Diyanet vakitleri ve internetsiz hesap |
+| `lib/weight` | Kilo kartı, kayıt, grafik |
+| `lib/books` | Kitaplık |
+| `lib/score` | Puan, seviye, rozetler |
+| `lib/kitchen` | Keto tarifler |
+| `lib/widget` + `android/.../PrayerWidget.kt` | Ana ekran widget'ı |
+
+**Sürüm kuralı:** `pubspec.yaml` içindeki `X.Y.Z+N` ile git etiketi `vX.Y.Z` her zaman aynıdır. Değişiklikler [`CHANGELOG.md`](CHANGELOG.md) dosyasında.
+
+## 🎨 Logo
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-lockup-dark.svg" />
+  <img src="assets/logo-lockup.svg" width="260" alt="Sebat yatay logo" />
+</picture>
+
+İç içe iki sekiz köşeli yıldız, ortada kehribar bir baklava: dışarıdan içe doğru sabitlenen bir merkez. Renkler zümrüt `#065F46`, krem `#FBF5E6` ve kehribar `#F59E0B`.
+
+Bütün ikonlar `design-system/sebat/logo.py` scriptinden üretilir: uygulama ikonu, Android 13 temalı ikon, bildirim ikonu ve SVG'ler.

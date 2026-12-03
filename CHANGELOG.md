@@ -4,7 +4,7 @@ Sürümler [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar.
 `pubspec.yaml` içindeki `version: X.Y.Z+N` ile git tag'i `vX.Y.Z` her zaman aynı olmalı
 (`+N` = Android versionCode, her yayında 1 artar).
 
-## [Yayınlanmadı]
+## [0.3.0] - 2026-12-04
 ### Eklendi
 - **Kitaplar sekmesi:** Risale-i Nur külliyatı (17 eser, çizilmiş kapaklarla) ve Satranç (Stefan Zweig) hazır; kaldığın sayfa, toplam sayfa, kapak fotoğrafı, "bitti" işareti ve Bitirdiklerim rafı.
 - **Kilo hep önde:** Bugün ve Kilo ekranının en üstünde büyük kilo kartı (hedefe ilerleme, seri, son tartı farkı); gün gün kayıt listesi; 10 gram hassasiyet; kilo alınca uyarı.

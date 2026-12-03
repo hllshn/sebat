@@ -7,7 +7,9 @@ import 'setup/setup_screen.dart';
 import 'core/theme.dart';
 import 'books/book_store.dart';
 import 'books/books_screen.dart';
+import 'kitchen/dessert.dart';
 import 'kitchen/kitchen_screen.dart';
+import 'kitchen/ratings.dart';
 import 'prayer/prayer_repo.dart';
 import 'program/done_store.dart';
 import 'program/models.dart';
@@ -75,6 +77,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   late final done = DoneStore(widget.prefs);
   late final weights = WeightStore(widget.prefs);
   late final books = BookStore(widget.prefs);
+  late final ratings = RecipeRatings(widget.prefs);
+  late final dessert = DessertAllowance(widget.prefs);
   final _meal = ValueNotifier<Meal?>(null);
   bool _notifOff = false;
   int _tab = 0;
@@ -125,7 +129,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           prefs: widget.prefs, repo: repo, done: done, weights: weights, books: books, onOpenMeal: _openMeal, initialDay: widget.day),
       WeightScreen(store: weights),
       BooksScreen(store: books),
-      KitchenScreen(meal: _meal),
+      KitchenScreen(meal: _meal, ratings: ratings, dessert: dessert),
     ];
     return Scaffold(
       body: Column(children: [

@@ -9,6 +9,9 @@ Sürümler [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar.
 - **Kitaplar sekmesi:** Risale-i Nur külliyatı (17 eser, çizilmiş kapaklarla) ve Satranç (Stefan Zweig) hazır; kaldığın sayfa, toplam sayfa, kapak fotoğrafı, "bitti" işareti ve Bitirdiklerim rafı.
 - **Kilo hep önde:** Bugün ve Kilo ekranının en üstünde büyük kilo kartı (hedefe ilerleme, seri, son tartı farkı); gün gün kayıt listesi; 10 gram hassasiyet; kilo alınca uyarı.
 - **Sıradaki madde ve saniye saniye geri sayım**, günün tamamlanma çubuğu.
+- **Net karbonhidrat artık hesaplanıyor:** Her malzemenin değeri USDA FoodData Central'dan (SR Legacy), ölçüler grama çevrilip toplanıyor. Tarif sayfasında malzeme malzeme karbonhidrat ve porsiyon sayısı görünür. Önceki tahminler çoğunlukla düşüktü; sebze ölçüleri gramla yazıldı, paylaşılan yemeklere porsiyon eklendi.
+- **Keto tatlılar:** 7 kaynaklı tatlı (yemek.com ve Diet Doctor): cheesecake, tiramisu, panna cotta, çikolata dağı, kupta kek, çikolatalı mus, brownie. 4'ü tatlandırıcısız yapılabilir (🌿). Tarif sayfasında kaynak linki ve porsiyon sayısı. Haftada bir tatlı hakkı takibi: "Bugün tatlı yedim" deyince hak o hafta için kapanır, Pazartesi yenilenir.
+- **Mutfak:** 22 yeni keto tarif (toplam 68): çılbır, karides güveç, kremalı mantarlı tavuk, kabak spagetti, mantar ve kabak çorbası… Tarif kartları ve sayfası ana malzemeye göre renkli ve emojili, karbonhidrat trafik ışığı. Denenen tariflere 1–5 yıldız verilir, "Denediklerim" filtresi en beğenilenleri öne alır. Tarif adına ya da malzemeye göre arama (Türkçe harf farkına takılmaz).
 - **Ana ekran widget'ı:** Bugünün 6 vakti, sıradaki vurgulu, saniye saniye kalan süre.
 - **Puan ve rozetler:** Yapılan maddeler puan kazandırır (namaz 10, spor 20, ALES 15…), mükemmel gün +50, seviyeler, 18 rozet, yeni rozette kutlama.
 - **Ramazan başlangıcı** Bugün ekranından değiştirilebilir (varsayılan 8 Şubat 2027).

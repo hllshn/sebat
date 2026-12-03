@@ -36,7 +36,7 @@
 
 🏆 **Puan ve rozetler.** İşaretlenen her madde puan kazandırır. Seviyeler Mübtedi'den Kâmil'e kadar gider, 18 rozet var, mükemmel güne bonus verilir.
 
-🥑 **Keto mutfak.** 82 tarif (16'sı haftada bir hakkı takip edilen keto tatlı, 9'u tatlandırıcısız), ana malzemeye göre renkli kartlar, denediklerine yıldız puanı, ada ya da malzemeye göre arama, öğüne göre filtre, elindeki malzemeye göre öneri.
+🥑 **Keto mutfak.** 75 tarif (7'si kaynaklı keto tatlı, haftada bir hakkı takip edilir), ana malzemeye göre renkli kartlar, denediklerine yıldız puanı, ada ya da malzemeye göre arama, öğüne göre filtre, elindeki malzemeye göre öneri.
 
 </td>
 </tr>

@@ -25,16 +25,17 @@ void main() {
 
   test('tatlandırıcısız tatlılar da var', () {
     final free = recipes.where(sugarFree).map((r) => r.id).toList();
-    expect(free.length, greaterThanOrEqualTo(8));
-    expect(free, containsAll(['cevizli-lor', 'tarcinli-ceviz', 'cilekli-krem-santi', 'bitter-badem']));
+    expect(free, containsAll(['ketojenik-cheesecake', 'ketojenik-tiramisu', 'vanilyali-panna-cotta', 'cikolatali-frambuazli-kek']));
     expect(sugarFree(recipes.firstWhere((r) => r.id == 'keto-brownie')), isFalse);
   });
 
-  test('en az 8 keto tatlı, hepsi tatlı görünümünde', () {
+  test('tatlıların hepsi kaynaklı ve porsiyonlu, tatlı görünümünde', () {
     final desserts = recipes.where((r) => r.meals.contains(Meal.tatli)).toList();
-    expect(desserts.length, greaterThanOrEqualTo(8));
+    expect(desserts.length, greaterThanOrEqualTo(6));
     for (final r in desserts) {
       expect(recipeLook(r).$1, '🍰', reason: r.title);
+      expect(r.source, startsWith('https://'), reason: r.title);
+      expect(r.servings, isNotNull, reason: r.title);
     }
   });
 }

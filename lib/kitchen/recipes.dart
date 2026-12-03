@@ -3,8 +3,15 @@
 import '../program/models.dart';
 
 class Recipe {
-  const Recipe(this.id, this.title, this.meals, this.ingredients, this.steps, this.netCarbG, this.minutes);
+  const Recipe(this.id, this.title, this.meals, this.ingredients, this.steps, this.netCarbG, this.minutes,
+      {this.source, this.servings});
   final String id, title;
+
+  /// Tarifin alındığı sayfa; net karbonhidrat ve ölçüler oradan. null: kaynaksız (kendi yazdığımız).
+  final String? source;
+
+  /// Tarifin kaç porsiyon çıkardığı; net karbonhidrat porsiyon başıdır.
+  final int? servings;
   final Set<Meal> meals;
   final List<(String, String)> ingredients;
   final List<String> steps;
@@ -75,7 +82,7 @@ const recipes = <Recipe>[
       ['Yoğurdu su ve bir tutam tuzla çırp.', 'Sahurda içersen gün boyu susuzluğu azaltır.'], 6, 2),
   Recipe('bademli-yogurt', 'Bademli süzme yoğurt', {_s, _h}, [('süzme yoğurt', '150 g'), ('badem', '20 g'), ('chia', '1 yemek kaşığı')],
       ['Yoğurdu kâseye al.', 'Kırılmış badem ve chia serp, 5 dk beklet.'], 6, 5),
-  Recipe('chia-puding', 'Chia puding', {_s, _h, _t}, [('chia', '3 yemek kaşığı'), ('hindistan cevizi sütü', '150 ml'), ('böğürtlen', '30 g')],
+  Recipe('chia-puding', 'Chia puding', {_s, _h}, [('chia', '3 yemek kaşığı'), ('hindistan cevizi sütü', '150 ml'), ('böğürtlen', '30 g')],
       ['Chia ve hindistan cevizi sütünü karıştır.', 'Buzdolabında en az 2 saat ya da gece boyu beklet; böğürtlenle ye.'], 5, 5),
   Recipe('tavuk-sote', 'Tavuk sote', {_o2, _i, _p}, [('tavuk göğsü', '300 g'), ('biber', '2 adet'), ('mantar', '100 g'), ('domates', '1/2 adet'), ('tereyağı', '1 yemek kaşığı')],
       ['Tavuğu kuşbaşı doğra, tereyağında suyunu çekene kadar kavur.', 'Biber ve mantarı ekle, sonra domatesi ekleyip 10 dk pişir.'], 6, 25),
@@ -103,7 +110,7 @@ const recipes = <Recipe>[
       ['Yumurtaları kaynar suda 9 dk haşla.', 'Tuz, kimyon ve zeytinle ye.'], 1, 12),
   Recipe('ton-balikli-avokado', 'Ton balıklı avokado', {_p, _h, _o1}, [('ton balığı', '1 kutu'), ('avokado', '1/2 adet'), ('limon', '1/2 adet')],
       ['Avokadonun çekirdeğini çıkar.', 'Ton balığını limonla ezip avokadonun içine doldur.'], 3, 5),
-  Recipe('cevizli-lor', 'Tarçınlı cevizli lor', {_h, _s, _t}, [('lor', '150 g'), ('ceviz', '20 g'), ('tarçın', '1 çay kaşığı')],
+  Recipe('cevizli-lor', 'Tarçınlı cevizli lor', {_h, _s}, [('lor', '150 g'), ('ceviz', '20 g'), ('tarçın', '1 çay kaşığı')],
       ['Loru kâseye al.', 'Kırılmış ceviz ve tarçın serp. Tatlı krizine birebir.'], 5, 3),
   Recipe('roka-salatasi', 'Parmesanlı roka salatası', {_h, _o1}, [('roka', '1 demet'), ('parmesan', '30 g'), ('ceviz', '20 g'), ('zeytinyağı', '2 yemek kaşığı')],
       ['Rokayı yıka, kurula.', 'Parmesan, ceviz, zeytinyağı ve limonla karıştır.'], 3, 5),
@@ -152,33 +159,26 @@ const recipes = <Recipe>[
       ['Çiğ badem ve cevizi peynirle bir tabağa koy.', 'Akşam atıştırması için ölçülü bir avuç yeter.'], 3, 2),
   Recipe('kefirli-chia', 'Kefirli chia kâsesi', {_s, _h}, [('kefir', '150 ml'), ('chia', '2 yemek kaşığı'), ('böğürtlen', '30 g'), ('ceviz', '10 g')],
       ['Chiayı kefirle karıştır, buzdolabında 20 dk beklet.', 'Böğürtlen ve cevizle servis et.'], 8, 25),
-  // Keto tatlılar (haftada bir): şeker ve un yok. Bir kısmı eritritolle, bir kısmı tatlandırıcısız (tarçın, vanilya, meyve).
-  Recipe('kup-kek', 'Kupta kakaolu kek', {_t}, [('badem unu', '3 yemek kaşığı'), ('yumurta', '1 adet'), ('kakao', '1 yemek kaşığı'), ('eritritol', '1 yemek kaşığı'), ('tereyağı', '1 yemek kaşığı'), ('kabartma tozu', '1/2 çay kaşığı')],
-      ['Tereyağını kupta erit.', 'Kalan malzemeleri ekleyip çatalla pürüzsüz olana kadar çırp.', 'Mikrodalgada 70-90 sn pişir, 1 dk dinlendir.'], 4, 5),
-  Recipe('cheesecake-kup', 'Fırınsız cheesecake kupu', {_t}, [('krem peynir', '100 g'), ('krema', '50 ml'), ('eritritol', '1 yemek kaşığı'), ('limon', '1/4 adet'), ('badem unu', '2 yemek kaşığı'), ('böğürtlen', '30 g')],
-      ['Badem ununu 1 tatlı kaşığı eritilmiş tereyağıyla karıştır, kupun dibine bastır.', 'Krem peynir, krema, eritritol ve limon kabuğu rendesini çırp, tabanın üstüne yay.', 'Buzdolabında en az 1 saat beklet, böğürtlenle servis et.'], 6, 15),
-  Recipe('avokado-mus', 'Kakaolu avokado mus', {_t}, [('avokado', '1/2 adet'), ('kakao', '1 yemek kaşığı'), ('eritritol', '1 yemek kaşığı'), ('hindistan cevizi sütü', '50 ml')],
-      ['Hepsini blenderdan pürüzsüz olana kadar geçir.', 'Kâseye al, 30 dk soğut; üstüne birkaç ceviz koyabilirsin.'], 4, 10),
-  Recipe('panna-cotta', 'Böğürtlenli panna cotta', {_t}, [('krema', '150 ml'), ('toz jelatin', '1 tatlı kaşığı'), ('eritritol', '1 yemek kaşığı'), ('vanilya', '1/2 çay kaşığı'), ('böğürtlen', '30 g')],
-      ['Jelatini 2 yemek kaşığı soğuk suda 5 dk şişir.', 'Kremayı eritritol ve vanilyayla ısıt (kaynatma), jelatini ekleyip erit.', 'Kaselere paylaştır, buzdolabında 3 saat dondur; böğürtlenle servis et.'], 5, 15),
-  Recipe('bademli-kurabiye', 'Bademli kurabiye', {_t}, [('badem unu', '50 g'), ('tereyağı', '20 g'), ('eritritol', '1 yemek kaşığı'), ('yumurta', '1/2 adet'), ('vanilya', '1/4 çay kaşığı')],
-      ['Hepsini yoğurup ceviz büyüklüğünde 4 top yap, hafifçe bastır.', '170°C fırında kenarları kızarana kadar 12-15 dk pişir.', 'Soğuyunca sertleşir, sıcakken dokunma.'], 3, 25),
-  Recipe('keto-brownie', 'Keto brownie', {_t}, [('badem unu', '40 g'), ('kakao', '2 yemek kaşığı'), ('bitter çikolata', '20 g'), ('yumurta', '1 adet'), ('tereyağı', '30 g'), ('eritritol', '2 yemek kaşığı')],
-      ['Tereyağı ve bitter çikolatayı benmari usulü erit.', 'Yumurta ve eritritolü çırp, çikolatayı, badem ununu ve kakaoyu ekle.', 'Küçük kalıba dök, 175°C fırında 18-20 dk pişir. Bu ölçü 2 porsiyondur, yarısını ye.'], 5, 35),
-  Recipe('cilekli-krem-santi', 'Çilekli krem şanti', {_t}, [('çilek', '80 g'), ('krema', '100 ml'), ('vanilya', '1/4 çay kaşığı')],
-      ['Soğuk kremayı vanilyayla sert kıvama gelene kadar çırp; tatlılığı çilekten gelir.', 'Doğranmış çileklerle kat kat kâseye diz.'], 6, 10),
-  Recipe('hindistan-cevizi-topu', 'Hindistan cevizi topları', {_t}, [('hindistan cevizi rendesi', '40 g'), ('tereyağı', '20 g'), ('eritritol', '1 yemek kaşığı'), ('kakao', '1 tatlı kaşığı')],
-      ['Yumuşak tereyağı, hindistan cevizi ve eritritolü karıştır.', '4 top yap, yarısını kakaoya bula.', 'Buzdolabında 30 dk sertleştir.'], 3, 15),
-  Recipe('bitter-badem', '%85 bitter ve badem', {_t}, [('bitter çikolata', '20 g'), ('badem', '15 g')],
-      ['En az %85 kakaolu bitter çikolatayı badem ile ye. Hazırlık yok, tatlı krizine en hızlısı.'], 5, 2),
-  Recipe('tarcinli-yogurt-ceviz', 'Tarçınlı cevizli süzme yoğurt', {_t, _h}, [('süzme yoğurt', '150 g'), ('ceviz', '20 g'), ('tarçın', '1 çay kaşığı'), ('vanilya', '1/4 çay kaşığı')],
-      ['Yoğurdu vanilyayla çırp.', 'Üstüne kırılmış ceviz ve bolca tarçın serp.'], 5, 3),
-  Recipe('tarcinli-ceviz', 'Fırında tarçınlı ceviz', {_t, _h}, [('ceviz', '30 g'), ('tereyağı', '1 tatlı kaşığı'), ('tarçın', '1 çay kaşığı')],
-      ['Cevizi eritilmiş tereyağı, tarçın ve bir tutam tuzla karıştır.', '170°C fırında 8-10 dk, kokusu çıkana kadar kavur. Ilıkken ye.'], 2, 12),
-  Recipe('bogurtlen-krema', 'Tarçınlı kremalı böğürtlen', {_t}, [('böğürtlen', '60 g'), ('krema', '60 ml'), ('tarçın', '1/2 çay kaşığı')],
-      ['Kremayı yumuşak kıvamda çırp.', 'Böğürtlenleri kâseye al, kremayı üstüne koy, tarçın serp.'], 4, 5),
-  Recipe('kaymakli-cilek', 'Kaymaklı çilek', {_t}, [('kaymak', '2 yemek kaşığı'), ('çilek', '60 g'), ('ceviz', '10 g')],
-      ['Çilekleri dilimle.', 'Kaymakla kâseye koy, kırılmış ceviz serp.'], 5, 3),
-  Recipe('hindistan-cevizli-chia', 'Vanilyalı hindistan cevizli chia', {_t, _s}, [('hindistan cevizi sütü', '150 ml'), ('chia', '2 yemek kaşığı'), ('vanilya', '1/4 çay kaşığı'), ('tarçın', '1/2 çay kaşığı'), ('hindistan cevizi rendesi', '1 yemek kaşığı')],
-      ['Hindistan cevizi sütü, chia, vanilya ve tarçını karıştır.', 'Buzdolabında en az 2 saat (ya da gece boyu) beklet.', 'Üstüne hindistan cevizi rendesi serp.'], 3, 5),
+  // Keto tatlılar (haftada bir). Hepsi kaynaklı: ölçüler ve porsiyon başı net karbonhidrat kaynak sayfadan.
+  Recipe('ketojenik-cheesecake', 'Ketojenik cheesecake (frambuazlı)', {_t}, [('hindistan cevizi rendesi', '100 g'), ('tereyağı', '100 g'), ('tarçın', '2 çay kaşığı'), ('krem peynir', '300 g'), ('krema', '1 su bardağı'), ('vanilya', '1 çay kaşığı'), ('limon', '1 yemek kaşığı suyu'), ('frambuaz', '200 g dondurulmuş'), ('tatlandırıcı', '2 yemek kaşığı (isteğe bağlı)')],
+      ['Hindistan cevizi, oda sıcaklığındaki tereyağı ve tarçını yoğurup kelepçeli kalıbın tabanına bastır, buzdolabına koy.', 'Krem peynir, krema, vanilya ve limon suyunu koyulaşana kadar çırp; istersen tatlandırıcı ekle. Tabanın üstüne yay, soğut.', 'Dondurulmuş frambuazı blenderdan geçirip üstüne dök, en az 1 saat dondurucuda beklet.', 'Dilimlemeden önce 15 dk oda sıcaklığında beklet.'], 8, 40,
+      source: 'https://yemek.com/tarif/uc-ketojenik-tatli/', servings: 4),
+  Recipe('ketojenik-tiramisu', 'Ketojenik tiramisu', {_t}, [('labne', '200 g'), ('krema', '1 su bardağı'), ('granül kahve', '1 tatlı kaşığı'), ('bitter çikolata', '30 g (%80 kakao)'), ('kakao', '1 tatlı kaşığı'), ('badem unu', '2 yemek kaşığı'), ('hindistan cevizi rendesi', '1 yemek kaşığı'), ('tatlandırıcı', '2 yemek kaşığı (isteğe bağlı)')],
+      ['Labne ve kremayı çırp; granül kahveyi, rendelenmiş bitter çikolatayı ve istersen tatlandırıcıyı ekle. 1 saat dondurucuda beklet.', 'Kakao, badem unu ve hindistan cevizini karıştır; yarısını servis kaplarının dibine koy.', 'Kremayı üstüne paylaştır, kalan karışımı serp, buzdolabında soğut.'], 8, 40,
+      source: 'https://yemek.com/tarif/uc-ketojenik-tatli/', servings: 4),
+  Recipe('vanilyali-panna-cotta', 'Vanilyalı panna cotta', {_t}, [('toz jelatin', '2 tatlı kaşığı'), ('krema', '475 ml'), ('vanilya', '1 yemek kaşığı'), ('eritritol', '1 yemek kaşığı (isteğe bağlı)'), ('nar', '2 yemek kaşığı tanesi'), ('nane', 'birkaç yaprak (isteğe bağlı)')],
+      ['Jelatini birkaç kaşık soğuk suda şişir.', 'Kremayı vanilya (ve istersen eritritol) ile kısık ateşte koyulaşmaya başlayana kadar ısıt.', 'Ocaktan al, jelatini ekleyip erit; bardaklara paylaştır.', 'Buzdolabında 2-3 saat (ya da gece boyu) beklet; nar taneleri ve naneyle servis et.'], 5, 165,
+      source: 'https://www.dietdoctor.com/recipes/keto-vanilla-pannacotta', servings: 4),
+  Recipe('cikolatali-frambuazli-kek', 'Frambuazlı kremalı çikolata dağı', {_t}, [('bitter çikolata', '260 g (%80+)'), ('tereyağı', '140 g'), ('yumurta', '5 adet'), ('vanilya', '2 tatlı kaşığı'), ('frambuaz', '230 g (ya da yaban mersini)'), ('misket limonu', '6 yemek kaşığı suyu'), ('ceviz', '110 g (kaynakta pekan)'), ('hindistan cevizi cipsi', '45 g şekersiz'), ('krema', '475 ml')],
+      ['Bitter çikolata ve tereyağını erit; yumurta sarılarını, vanilyayı ve bir tutam tuzu karıştır.', 'Beyazları kar gibi çırpıp nazikçe ekle; kelepçeli kalıpta 160°C fırında 15-20 dk pişir, soğut.', 'Meyveleri misket limonu suyu ve vanilyayla karıştır; kremayı çırp.', 'Keki parçala; meyve, hindistan cevizi, ceviz ve kremayla kat kat servis et.'], 9, 35,
+      source: 'https://www.dietdoctor.com/recipes/low-carb-chocolate-mess-berries-cream', servings: 16),
+  Recipe('kupta-cikolatali-kek', 'Kupta çikolatalı kek', {_t}, [('badem unu', '4 yemek kaşığı'), ('kakao', '2 yemek kaşığı'), ('eritritol', '4 yemek kaşığı'), ('kabartma tozu', '1 tatlı kaşığı'), ('vanilya', '1/2 tatlı kaşığı'), ('yumurta', '2 adet'), ('tereyağı', '3 yemek kaşığı eritilmiş + yağlamak için'), ('bitter çikolata', '14 g şekersiz')],
+      ['Kuru malzemeleri ve 2 tutam tuzu karıştır.', 'Çırpılmış yumurtaları, eritilmiş tereyağını ve doğranmış çikolatayı ekle.', 'Yağlanmış 4 kupaya paylaştır; 700 W mikrodalgada 1-1,5 dk pişir, 1 dk dinlendir (fırında 175°C, 12-14 dk).'], 2, 7,
+      source: 'https://www.dietdoctor.com/recipes/keto-chocolate-mug-cake', servings: 4),
+  Recipe('cikolatali-mus', 'Çikolatalı mus', {_t}, [('krema', '300 ml'), ('krem peynir', '100 g (ya da mascarpone)'), ('kakao', '30 g'), ('eritritol', '55 g toz'), ('vanilya', '1,5 tatlı kaşığı')],
+      ['Kremayı yumuşak tepe yapana kadar çırp.', 'Krem peynir, kakao, toz eritritol, vanilya ve bir tutam tuzu çırp.', 'İkisini nazikçe birleştir, bardaklara paylaştır, en az 2 saat soğut; üstüne kakao serp.'], 4, 135,
+      source: 'https://www.dietdoctor.com/recipes/keto-chocolate-mousse', servings: 4),
+  Recipe('keto-brownie', 'Keto brownie', {_t}, [('tereyağı', '170 g'), ('badem ezmesi', '85 g'), ('yumurta', '3 adet'), ('eritritol', '160 g (azaltılabilir)'), ('kakao', '30 g'), ('badem unu', '110 g'), ('kabartma tozu', '1/2 tatlı kaşığı'), ('vanilya', '1 yemek kaşığı'), ('granül kahve', '1/2 tatlı kaşığı (isteğe bağlı)'), ('bitter çikolata', '28 g (%80+)')],
+      ['Fırını 175°C\'ye ısıt, 23x33 cm kalıba yağlı kâğıt ser.', 'Tereyağı, badem ezmesi, yumurta ve eritritolü çırp.', 'Kuru malzemeleri, 2 yemek kaşığı suyu, vanilyayı, kahveyi ve doğranmış çikolatayı ekle.', '25-28 dk pişir, 20-30 dk soğutup 24 dilime kes.'], 2, 40,
+      source: 'https://www.dietdoctor.com/recipes/keto-brownies', servings: 24),
 ];

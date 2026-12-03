@@ -128,6 +128,31 @@ void main() {
     expect(find.text('Bildirimler kapalı, tartı hatırlatması gelmez.'), findsOneWidget);
     expect(find.text('Aç'), findsOneWidget);
   });
+
+  testWidgets('tarife yıldız verilir, kartta görünür, Denediklerim filtresinde çıkar', (tester) async {
+    initClock();
+    SharedPreferences.setMockInitialValues({'setupDone': true, 'diyanetSyncedOn': dateKey(nowTr())});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(SebatApp(prefs: prefs));
+    await tester.tap(find.text('Mutfak'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Menemen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Denedin mi? Puan ver'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('star4')));
+    await tester.pumpAndSettle();
+    expect(find.text('Puanın: Çok güzel'), findsOneWidget);
+    expect(prefs.getString('recipeRatings'), '{"menemen":4}');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('★★★★'), findsOneWidget);
+    await tester.ensureVisible(find.text('Denediklerim'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Denediklerim'));
+    await tester.pumpAndSettle();
+    expect(find.text('Menemen'), findsOneWidget);
+    expect(find.text('Sucuklu yumurta'), findsNothing);
+  });
 }
 
 class _OffNotifier extends Notifier {

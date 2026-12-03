@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../program/models.dart';
 import 'kitchen.dart';
+import 'ratings.dart';
 import 'recipes.dart';
 
 String _carbG(Recipe r) => '${r.netCarbG % 1 == 0 ? r.netCarbG.toInt() : r.netCarbG} g';
@@ -26,7 +27,8 @@ String _carbG(Recipe r) => '${r.netCarbG % 1 == 0 ? r.netCarbG.toInt() : r.netCa
 Color _carbColor(Recipe r) => r.netCarbG <= 4 ? const Color(0xFF059669) : r.netCarbG <= 7 ? const Color(0xFFD97706) : const Color(0xFFDC2626);
 
 class KitchenScreen extends StatefulWidget {
-  const KitchenScreen({super.key, required this.meal});
+  const KitchenScreen({super.key, required this.meal, required this.ratings});
+  final RecipeRatings ratings;
 
   /// Bugün ekranındaki öğünden gelince seçili öğün; null = tümü.
   final ValueNotifier<Meal?> meal;
@@ -37,14 +39,22 @@ class KitchenScreen extends StatefulWidget {
 
 class _KitchenScreenState extends State<KitchenScreen> {
   final _have = <String>{};
+  bool _tried = false;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ValueListenableBuilder<Meal?>(
-      valueListenable: widget.meal,
-      builder: (context, meal, _) {
-        final pool = meal == null ? recipes : recipes.where((r) => r.meals.contains(meal));
+    final ratings = widget.ratings;
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.meal, ratings]),
+      builder: (context, _) {
+        final meal = widget.meal.value;
+        var pool = meal == null ? recipes : recipes.where((r) => r.meals.contains(meal));
+        // Denediklerim: sadece puan verilenler, en beğenilen önce.
+        if (_tried) {
+          pool = pool.where((r) => ratings.of(r.id) != null).toList()
+            ..sort((a, b) => ratings.of(b.id)!.compareTo(ratings.of(a.id)!));
+        }
         final rows = _have.isEmpty ? [for (final r in pool) (r, -1)] : rankByIngredients(pool, _have);
         return SafeArea(
           child: CustomScrollView(slivers: [
@@ -92,6 +102,14 @@ class _KitchenScreenState extends State<KitchenScreen> {
                         onSelected: (_) => widget.meal.value = m,
                       ),
                     ),
+                  FilterChip(
+                    avatar: const Text('⭐'),
+                    label: const Text('Denediklerim'),
+                    selected: _tried,
+                    selectedColor: const Color(0xFFFDE68A),
+                    showCheckmark: false,
+                    onSelected: (v) => setState(() => _tried = v),
+                  ),
                 ]),
               ),
             ),
@@ -140,7 +158,7 @@ class _KitchenScreenState extends State<KitchenScreen> {
                     borderRadius: BorderRadius.circular(18),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(18),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RecipePage(recipe: r))),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RecipePage(recipe: r, ratings: ratings))),
                       child: Padding(
                         padding: const EdgeInsets.all(10),
                         child: Row(children: [
@@ -164,6 +182,7 @@ class _KitchenScreenState extends State<KitchenScreen> {
                                     style: TextStyle(color: theme.colorScheme.error, fontWeight: FontWeight.w600))
                               else
                                 Wrap(spacing: 6, runSpacing: 4, children: [
+                                  if (ratings.of(r.id) case final n?) _Pill('★' * n, const Color(0xFFD97706)),
                                   if (missing == 0) _Pill('✓ Hepsi var', theme.colorScheme.primary),
                                   _Pill('${_carbG(r)} karb.', _carbColor(r)),
                                   _Pill('${r.minutes} dk', theme.colorScheme.onSurfaceVariant),
@@ -209,8 +228,9 @@ class _Pill extends StatelessWidget {
 }
 
 class RecipePage extends StatelessWidget {
-  const RecipePage({super.key, required this.recipe});
+  const RecipePage({super.key, required this.recipe, required this.ratings});
   final Recipe recipe;
+  final RecipeRatings ratings;
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +268,8 @@ class RecipePage extends StatelessWidget {
               _Pill('⏱ ${recipe.minutes} dk', theme.colorScheme.onSurfaceVariant),
               for (final m in recipe.meals) _Pill('${_mealEmoji(m)} ${m.label}', color),
             ]),
+            const SizedBox(height: 16),
+            _RatingCard(recipe: recipe, ratings: ratings),
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(16),
@@ -293,4 +315,43 @@ class RecipePage extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Denenen tarife 1–5 yıldız; aynı yıldıza tekrar dokunmak puanı siler.
+class _RatingCard extends StatelessWidget {
+  const _RatingCard({required this.recipe, required this.ratings});
+  final Recipe recipe;
+  final RecipeRatings ratings;
+
+  static const _labels = ['', 'Olmamış', 'İdare eder', 'Güzel', 'Çok güzel', 'Bayıldım!'];
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: ratings,
+        builder: (context, _) {
+          final theme = Theme.of(context);
+          final n = ratings.of(recipe.id) ?? 0;
+          return Container(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: const LinearGradient(colors: [Color(0xFFFEF3C7), Color(0xFFFDE68A)]),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(n == 0 ? 'Denedin mi? Puan ver' : 'Puanın: ${_labels[n]}',
+                  style: theme.textTheme.titleMedium?.copyWith(color: const Color(0xFF1F2937), fontWeight: FontWeight.w800)),
+              Row(children: [
+                for (var i = 1; i <= 5; i++)
+                  IconButton(
+                    key: Key('star$i'),
+                    tooltip: '$i yıldız',
+                    iconSize: 34,
+                    onPressed: () => ratings.rate(recipe.id, i == n ? 0 : i),
+                    icon: Icon(i <= n ? Icons.star_rounded : Icons.star_outline_rounded, color: const Color(0xFFD97706)),
+                  ),
+              ]),
+            ]),
+          );
+        },
+      );
 }

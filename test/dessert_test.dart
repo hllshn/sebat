@@ -23,6 +23,13 @@ void main() {
     expect(a.usedThisWeek(DateTime(2026, 12, 4)), isNull);
   });
 
+  test('tatlandırıcısız tatlılar da var', () {
+    final free = recipes.where(sugarFree).map((r) => r.id).toList();
+    expect(free.length, greaterThanOrEqualTo(8));
+    expect(free, containsAll(['cevizli-lor', 'tarcinli-ceviz', 'cilekli-krem-santi', 'bitter-badem']));
+    expect(sugarFree(recipes.firstWhere((r) => r.id == 'keto-brownie')), isFalse);
+  });
+
   test('en az 8 keto tatlı, hepsi tatlı görünümünde', () {
     final desserts = recipes.where((r) => r.meals.contains(Meal.tatli)).toList();
     expect(desserts.length, greaterThanOrEqualTo(8));

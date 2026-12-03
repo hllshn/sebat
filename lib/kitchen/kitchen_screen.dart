@@ -27,6 +27,10 @@ String _carbG(Recipe r) => '${r.netCarbG % 1 == 0 ? r.netCarbG.toInt() : r.netCa
   return ('🥗', const Color(0xFF15803D));
 }
 
+/// Tatlı ama eritritol/stevya yok: tatlılığı tarçın, vanilya ya da meyveden.
+bool sugarFree(Recipe r) =>
+    r.meals.contains(Meal.tatli) && !r.ingredients.any((e) => e.$1 == 'eritritol' || e.$1 == 'stevya');
+
 /// Karbonhidrata göre trafik ışığı: düşük yeşil, orta kehribar.
 Color _carbColor(Recipe r) => r.netCarbG <= 4 ? const Color(0xFF059669) : r.netCarbG <= 7 ? const Color(0xFFD97706) : const Color(0xFFDC2626);
 
@@ -226,6 +230,7 @@ class _KitchenScreenState extends State<KitchenScreen> {
                               else
                                 Wrap(spacing: 6, runSpacing: 4, children: [
                                   if (ratings.of(r.id) case final n?) _Pill('★' * n, const Color(0xFFD97706)),
+                                  if (sugarFree(r)) _Pill('🌿 Tatlandırıcısız', const Color(0xFF15803D)),
                                   if (missing == 0) _Pill('✓ Hepsi var', theme.colorScheme.primary),
                                   _Pill('${_carbG(r)} karb.', _carbColor(r)),
                                   _Pill('${r.minutes} dk', theme.colorScheme.onSurfaceVariant),
@@ -309,6 +314,7 @@ class RecipePage extends StatelessWidget {
           sliver: SliverList.list(children: [
             Wrap(spacing: 8, runSpacing: 8, children: [
               _Pill('Net karb. ~${_carbG(recipe)}', _carbColor(recipe)),
+              if (sugarFree(recipe)) _Pill('🌿 Tatlandırıcısız', const Color(0xFF15803D)),
               _Pill('⏱ ${recipe.minutes} dk', theme.colorScheme.onSurfaceVariant),
               for (final m in recipe.meals) _Pill('${_mealEmoji(m)} ${m.label}', color),
             ]),

@@ -46,5 +46,10 @@ open(f'{out}/logo-lockup.svg', 'w').write(svg('-54 -54 330 108',
     f'<rect x="-54" y="-54" width="108" height="108" rx="24" fill="{EMERALD}"/><g transform="scale(1.3)">' + glyph() + '</g>' +
     f'<text x="72" y="22" font-family="Nunito, \'Varela Round\', \'Arial Rounded MT Bold\', sans-serif" '
     f'font-weight="900" font-size="64" fill="{EMERALD}">Sebat</text>'))
+# Koyu zemin (GitHub koyu tema) için krem yazılı yatay logo
+open(f'{out}/logo-lockup-dark.svg', 'w').write(svg('-54 -54 330 108',
+    f'<rect x="-54" y="-54" width="108" height="108" rx="24" fill="{EMERALD}"/><g transform="scale(1.3)">' + glyph() + '</g>' +
+    f'<text x="72" y="22" font-family="Nunito, \'Varela Round\', \'Arial Rounded MT Bold\', sans-serif" '
+    f'font-weight="900" font-size="64" fill="{CREAM}">Sebat</text>'))
 # Android vektörü (bildirim ikonu) için yollar
 open(f'{out}/android_paths.txt', 'w').write(f'{ring(OUTER)}{ring(INNER)}\n{d(diamond(CENTER))}\n')

@@ -9,6 +9,7 @@ Sürümler [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar.
 - **Kitaplar sekmesi:** Risale-i Nur külliyatı (17 eser, çizilmiş kapaklarla) ve Satranç (Stefan Zweig) hazır; kaldığın sayfa, toplam sayfa, kapak fotoğrafı, "bitti" işareti ve Bitirdiklerim rafı.
 - **Kilo hep önde:** Bugün ve Kilo ekranının en üstünde büyük kilo kartı (hedefe ilerleme, seri, son tartı farkı); gün gün kayıt listesi; 10 gram hassasiyet; kilo alınca uyarı.
 - **Sıradaki madde ve saniye saniye geri sayım**, günün tamamlanma çubuğu.
+- **Mutfak:** 22 yeni keto tarif (toplam 68): çılbır, karides güveç, kremalı mantarlı tavuk, kabak spagetti, mantar ve kabak çorbası… Tarif kartları ve sayfası ana malzemeye göre renkli ve emojili, karbonhidrat trafik ışığı.
 - **Ana ekran widget'ı:** Bugünün 6 vakti, sıradaki vurgulu, saniye saniye kalan süre.
 - **Puan ve rozetler:** Yapılan maddeler puan kazandırır (namaz 10, spor 20, ALES 15…), mükemmel gün +50, seviyeler, 18 rozet, yeni rozette kutlama.
 - **Ramazan başlangıcı** Bugün ekranından değiştirilebilir (varsayılan 8 Şubat 2027).

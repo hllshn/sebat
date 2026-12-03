@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sebat/kitchen/kitchen.dart';
+import 'package:sebat/kitchen/kitchen_screen.dart';
 import 'package:sebat/kitchen/recipes.dart';
 import 'package:sebat/program/models.dart';
 
 void main() {
-  test('en az 40 tarif, kimlikler tekil', () {
-    expect(recipes.length, greaterThanOrEqualTo(40));
+  test('en az 65 tarif, kimlikler tekil', () {
+    expect(recipes.length, greaterThanOrEqualTo(65));
     expect(recipes.map((r) => r.id).toSet().length, recipes.length);
   });
 
@@ -47,5 +48,14 @@ void main() {
   test('missingFor eksik malzemeleri adıyla verir', () {
     final menemen = recipes.firstWhere((r) => r.id == 'menemen');
     expect(missingFor(menemen, {'yumurta', 'domates'}), ['biber']);
+  });
+
+  test('tarif görünümü ana malzemeye göre', () {
+    String emoji(String id) => recipeLook(recipes.firstWhere((r) => r.id == id)).$1;
+    expect(emoji('menemen'), '🍳');
+    expect(emoji('mantar-corbasi'), '🍲');
+    expect(emoji('karides-guvec'), '🐟');
+    expect(emoji('tavuk-kavurma'), '🍗');
+    expect(emoji('et-sote'), '🥩');
   });
 }

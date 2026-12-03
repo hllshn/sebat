@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/clock.dart';
+import '../core/format.dart';
 import '../program/models.dart';
+import 'dessert.dart';
 import 'kitchen.dart';
 import 'ratings.dart';
 import 'recipes.dart';
@@ -11,6 +14,7 @@ String _carbG(Recipe r) => '${r.netCarbG % 1 == 0 ? r.netCarbG.toInt() : r.netCa
 (String, Color) recipeLook(Recipe r) {
   final names = r.ingredients.map((e) => e.$1).toList();
   bool has(Iterable<String> keys) => names.any((n) => keys.any(n.contains));
+  if (r.meals.contains(Meal.tatli)) return ('🍰', const Color(0xFFDB2777));
   if (r.id.contains('corba')) return ('🍲', const Color(0xFF0F766E));
   if (has(['somon', 'levrek', 'hamsi', 'ton balığı', 'karides'])) return ('🐟', const Color(0xFF1D4ED8));
   if (has(['tavuk', 'hindi'])) return ('🍗', const Color(0xFFEA580C));
@@ -27,8 +31,9 @@ String _carbG(Recipe r) => '${r.netCarbG % 1 == 0 ? r.netCarbG.toInt() : r.netCa
 Color _carbColor(Recipe r) => r.netCarbG <= 4 ? const Color(0xFF059669) : r.netCarbG <= 7 ? const Color(0xFFD97706) : const Color(0xFFDC2626);
 
 class KitchenScreen extends StatefulWidget {
-  const KitchenScreen({super.key, required this.meal, required this.ratings});
+  const KitchenScreen({super.key, required this.meal, required this.ratings, required this.dessert});
   final RecipeRatings ratings;
+  final DessertAllowance dessert;
 
   /// Bugün ekranındaki öğünden gelince seçili öğün; null = tümü.
   final ValueNotifier<Meal?> meal;
@@ -53,7 +58,7 @@ class _KitchenScreenState extends State<KitchenScreen> {
     final theme = Theme.of(context);
     final ratings = widget.ratings;
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.meal, ratings]),
+      listenable: Listenable.merge([widget.meal, ratings, widget.dessert]),
       builder: (context, _) {
         final meal = widget.meal.value;
         var pool = meal == null ? recipes : recipes.where((r) => r.meals.contains(meal));
@@ -167,6 +172,7 @@ class _KitchenScreenState extends State<KitchenScreen> {
                 ],
               ),
             ),
+            if (meal == Meal.tatli) SliverToBoxAdapter(child: _DessertCard(allowance: widget.dessert)),
             if (rows.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
@@ -249,6 +255,7 @@ String _mealEmoji(Meal? m) => switch (m) {
       Meal.ogun2 => '🌆',
       Meal.hafif => '🥜',
       Meal.sporSonrasi => '💪',
+      Meal.tatli => '🍰',
     };
 
 class _Pill extends StatelessWidget {
@@ -391,4 +398,65 @@ class _RatingCard extends StatelessWidget {
           );
         },
       );
+}
+
+const _weekdays = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+
+/// Haftalık tatlı hakkı: duruyor mu, ne zaman kullanıldı.
+class _DessertCard extends StatelessWidget {
+  const _DessertCard({required this.allowance});
+  final DessertAllowance allowance;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = nowTr();
+    final today = DateTime(n.year, n.month, n.day);
+    final used = allowance.usedThisWeek(today);
+    final next = weekStart(today).add(const Duration(days: 7));
+    const fg = Color(0xFF1F2937);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          colors: used == null
+              ? const [Color(0xFFFCE7F3), Color(0xFFF9A8D4)]
+              : const [Color(0xFFF3F4F6), Color(0xFFE5E7EB)],
+        ),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text(used == null ? '🍰' : '✅', style: const TextStyle(fontSize: 30)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(used == null ? 'Bu haftanın tatlı hakkı duruyor' : 'Bu haftanın tatlısını yedin',
+                  style: const TextStyle(color: fg, fontWeight: FontWeight.w800, fontSize: 16)),
+              Text(
+                used == null
+                    ? 'Haftada bir gün keto tatlı. Seç, yap, tadını çıkar.'
+                    : '${_weekdays[used.weekday - 1]} yedin. Sonraki hak ${longDate(next)}.',
+                style: TextStyle(color: fg.withValues(alpha: 0.75)),
+              ),
+            ]),
+          ),
+        ]),
+        Align(
+          alignment: Alignment.centerRight,
+          child: used == null
+              ? FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDB2777)),
+                  onPressed: () => allowance.markEaten(today),
+                  icon: const Icon(Icons.cake_outlined),
+                  label: const Text('Bugün tatlı yedim'),
+                )
+              : TextButton(
+                  onPressed: () => allowance.undo(used),
+                  child: const Text('Geri al', style: TextStyle(color: fg)),
+                ),
+        ),
+      ]),
+    );
+  }
 }

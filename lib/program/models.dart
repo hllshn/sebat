@@ -8,7 +8,10 @@ enum Meal {
   ogun1('1. öğün'),
   ogun2('2. öğün'),
   hafif('Hafif öğün'),
-  sporSonrasi('Spor sonrası');
+  sporSonrasi('Spor sonrası'),
+
+  /// Programda madde değil; haftada bir keto tatlı için Mutfak kategorisi.
+  tatli('Tatlı');
 
   const Meal(this.label);
   final String label;

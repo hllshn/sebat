@@ -12,7 +12,7 @@ class Recipe {
   final int minutes;
 }
 
-const _s = Meal.sahur, _i = Meal.iftar, _o1 = Meal.ogun1, _o2 = Meal.ogun2, _h = Meal.hafif, _p = Meal.sporSonrasi;
+const _t = Meal.tatli, _s = Meal.sahur, _i = Meal.iftar, _o1 = Meal.ogun1, _o2 = Meal.ogun2, _h = Meal.hafif, _p = Meal.sporSonrasi;
 
 const recipes = <Recipe>[
   Recipe('menemen', 'Menemen', {_s, _o1, _i}, [('yumurta', '3 adet'), ('domates', '1 küçük'), ('biber', '2 sivri'), ('tereyağı', '1 yemek kaşığı')],
@@ -152,4 +152,23 @@ const recipes = <Recipe>[
       ['Çiğ badem ve cevizi peynirle bir tabağa koy.', 'Akşam atıştırması için ölçülü bir avuç yeter.'], 3, 2),
   Recipe('kefirli-chia', 'Kefirli chia kâsesi', {_s, _h}, [('kefir', '150 ml'), ('chia', '2 yemek kaşığı'), ('böğürtlen', '30 g'), ('ceviz', '10 g')],
       ['Chiayı kefirle karıştır, buzdolabında 20 dk beklet.', 'Böğürtlen ve cevizle servis et.'], 8, 25),
+  // Keto tatlılar (haftada bir): tatlandırıcı eritritol ya da stevya, şeker ve un yok.
+  Recipe('kup-kek', 'Kupta kakaolu kek', {_t}, [('badem unu', '3 yemek kaşığı'), ('yumurta', '1 adet'), ('kakao', '1 yemek kaşığı'), ('eritritol', '1 yemek kaşığı'), ('tereyağı', '1 yemek kaşığı'), ('kabartma tozu', '1/2 çay kaşığı')],
+      ['Tereyağını kupta erit.', 'Kalan malzemeleri ekleyip çatalla pürüzsüz olana kadar çırp.', 'Mikrodalgada 70-90 sn pişir, 1 dk dinlendir.'], 4, 5),
+  Recipe('cheesecake-kup', 'Fırınsız cheesecake kupu', {_t}, [('krem peynir', '100 g'), ('krema', '50 ml'), ('eritritol', '1 yemek kaşığı'), ('limon', '1/4 adet'), ('badem unu', '2 yemek kaşığı'), ('böğürtlen', '30 g')],
+      ['Badem ununu 1 tatlı kaşığı eritilmiş tereyağıyla karıştır, kupun dibine bastır.', 'Krem peynir, krema, eritritol ve limon kabuğu rendesini çırp, tabanın üstüne yay.', 'Buzdolabında en az 1 saat beklet, böğürtlenle servis et.'], 6, 15),
+  Recipe('avokado-mus', 'Kakaolu avokado mus', {_t}, [('avokado', '1/2 adet'), ('kakao', '1 yemek kaşığı'), ('eritritol', '1 yemek kaşığı'), ('hindistan cevizi sütü', '50 ml')],
+      ['Hepsini blenderdan pürüzsüz olana kadar geçir.', 'Kâseye al, 30 dk soğut; üstüne birkaç ceviz koyabilirsin.'], 4, 10),
+  Recipe('panna-cotta', 'Böğürtlenli panna cotta', {_t}, [('krema', '150 ml'), ('toz jelatin', '1 tatlı kaşığı'), ('eritritol', '1 yemek kaşığı'), ('vanilya', '1/2 çay kaşığı'), ('böğürtlen', '30 g')],
+      ['Jelatini 2 yemek kaşığı soğuk suda 5 dk şişir.', 'Kremayı eritritol ve vanilyayla ısıt (kaynatma), jelatini ekleyip erit.', 'Kaselere paylaştır, buzdolabında 3 saat dondur; böğürtlenle servis et.'], 5, 15),
+  Recipe('bademli-kurabiye', 'Bademli kurabiye', {_t}, [('badem unu', '50 g'), ('tereyağı', '20 g'), ('eritritol', '1 yemek kaşığı'), ('yumurta', '1/2 adet'), ('vanilya', '1/4 çay kaşığı')],
+      ['Hepsini yoğurup ceviz büyüklüğünde 4 top yap, hafifçe bastır.', '170°C fırında kenarları kızarana kadar 12-15 dk pişir.', 'Soğuyunca sertleşir, sıcakken dokunma.'], 3, 25),
+  Recipe('keto-brownie', 'Keto brownie', {_t}, [('badem unu', '40 g'), ('kakao', '2 yemek kaşığı'), ('bitter çikolata', '20 g'), ('yumurta', '1 adet'), ('tereyağı', '30 g'), ('eritritol', '2 yemek kaşığı')],
+      ['Tereyağı ve bitter çikolatayı benmari usulü erit.', 'Yumurta ve eritritolü çırp, çikolatayı, badem ununu ve kakaoyu ekle.', 'Küçük kalıba dök, 175°C fırında 18-20 dk pişir. Bu ölçü 2 porsiyondur, yarısını ye.'], 5, 35),
+  Recipe('cilekli-krem-santi', 'Çilekli krem şanti', {_t}, [('çilek', '80 g'), ('krema', '100 ml'), ('eritritol', '1 tatlı kaşığı')],
+      ['Soğuk kremayı eritritolle sert kıvama gelene kadar çırp.', 'Doğranmış çileklerle kat kat kâseye diz.'], 6, 10),
+  Recipe('hindistan-cevizi-topu', 'Hindistan cevizi topları', {_t}, [('hindistan cevizi rendesi', '40 g'), ('tereyağı', '20 g'), ('eritritol', '1 yemek kaşığı'), ('kakao', '1 tatlı kaşığı')],
+      ['Yumuşak tereyağı, hindistan cevizi ve eritritolü karıştır.', '4 top yap, yarısını kakaoya bula.', 'Buzdolabında 30 dk sertleştir.'], 3, 15),
+  Recipe('bitter-badem', '%85 bitter ve badem', {_t}, [('bitter çikolata', '20 g'), ('badem', '15 g')],
+      ['En az %85 kakaolu bitter çikolatayı badem ile ye. Hazırlık yok, tatlı krizine en hızlısı.'], 5, 2),
 ];

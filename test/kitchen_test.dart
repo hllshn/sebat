@@ -58,4 +58,17 @@ void main() {
     expect(emoji('tavuk-kavurma'), '🍗');
     expect(emoji('et-sote'), '🥩');
   });
+
+  test('arama: ad ve malzeme, Türkçe harfler, çok kelime', () {
+    List<String> find(String q) => [for (final r in recipes) if (matchesQuery(r, q)) r.id];
+    expect(find('menemen'), ['menemen']);
+    expect(find('MENEMEN'), ['menemen']);
+    expect(find('ISPANAK'), containsAll(['ispanakli-yumurta', 'pastirmali-ispanak']));
+    expect(find('İspanak'), containsAll(['ispanakli-yumurta', 'pastirmali-ispanak']));
+    expect(find('cilbir'), ['cilbir']); // ç yazmadan
+    expect(find('tavuk mantar'), containsAll(['tavuk-kavurma', 'kremali-mantarli-tavuk']));
+    expect(find('tavuk mantar'), isNot(contains('menemen')));
+    expect(find('  '), hasLength(recipes.length));
+    expect(find('pizza'), isEmpty);
+  });
 }

@@ -27,3 +27,17 @@ List<(Recipe, int)> rankByIngredients(Iterable<Recipe> rs, Set<String> have) {
   });
   return [for (final e in out) (e.$1, e.$2)];
 }
+
+const _fold = {'ı': 'i', 'ş': 's', 'ç': 'c', 'ğ': 'g', 'ö': 'o', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u'};
+
+/// Aramada harf farkı engel olmasın: küçük harf ve Türkçe harfler sadeleşir ("Ispanak" = "ıspanak" = "ispanak").
+/// Dart'ın toLowerCase'i "İ"yi yanlış çevirdiği için önce elle.
+String _tr(String s) =>
+    s.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase().split('').map((c) => _fold[c] ?? c).join().trim();
+
+/// Tarif adında ya da malzemelerinde geçiyorsa true; boşlukla ayrılan her kelime eşleşmeli ("tavuk mantar").
+bool matchesQuery(Recipe r, String query) {
+  final words = _tr(query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+  final hay = _tr([r.title, ...r.ingredients.map((e) => e.$1)].join(' '));
+  return words.every(hay.contains);
+}

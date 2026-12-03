@@ -40,6 +40,13 @@ class KitchenScreen extends StatefulWidget {
 class _KitchenScreenState extends State<KitchenScreen> {
   final _have = <String>{};
   bool _tried = false;
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +57,7 @@ class _KitchenScreenState extends State<KitchenScreen> {
       builder: (context, _) {
         final meal = widget.meal.value;
         var pool = meal == null ? recipes : recipes.where((r) => r.meals.contains(meal));
+        if (_search.text.trim().isNotEmpty) pool = pool.where((r) => matchesQuery(r, _search.text));
         // Denediklerim: sadece puan verilenler, en beğenilen önce.
         if (_tried) {
           pool = pool.where((r) => ratings.of(r.id) != null).toList()
@@ -83,6 +91,30 @@ class _KitchenScreenState extends State<KitchenScreen> {
                     ),
                     const Text('🥑', style: TextStyle(fontSize: 44)),
                   ]),
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              sliver: SliverToBoxAdapter(
+                child: TextField(
+                  key: const Key('recipeSearch'),
+                  controller: _search,
+                  onChanged: (_) => setState(() {}),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Tarif ya da malzeme ara (ör. tavuk mantar)',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _search.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Aramayı temizle',
+                            icon: const Icon(Icons.close),
+                            onPressed: () => setState(_search.clear),
+                          ),
+                    filled: true,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
+                  ),
                 ),
               ),
             ),
@@ -136,12 +168,17 @@ class _KitchenScreenState extends State<KitchenScreen> {
               ),
             ),
             if (rows.isEmpty)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text('Bu malzemelerle en fazla 2 eksikle yapılabilecek tarif yok. Birkaç malzeme daha seç.',
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                        _have.isNotEmpty
+                            ? 'Bu malzemelerle en fazla 2 eksikle yapılabilecek tarif yok. Birkaç malzeme daha seç.'
+                            : _tried && _search.text.trim().isEmpty
+                                ? 'Henüz puan verdiğin tarif yok. Bir tarifi dene, sayfasından yıldız ver.'
+                                : '"${_search.text.trim()}" için tarif bulunamadı.',
                         textAlign: TextAlign.center),
                   ),
                 ),

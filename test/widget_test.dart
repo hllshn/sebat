@@ -152,6 +152,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Menemen'), findsOneWidget);
     expect(find.text('Sucuklu yumurta'), findsNothing);
+    await tester.tap(find.text('Denediklerim'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('recipeSearch')), 'karides');
+    await tester.pumpAndSettle();
+    expect(find.text('Karides güveç'), findsOneWidget);
+    expect(find.text('Menemen'), findsNothing);
+    await tester.enterText(find.byKey(const Key('recipeSearch')), 'pizza');
+    await tester.pumpAndSettle();
+    expect(find.text('"pizza" için tarif bulunamadı.'), findsOneWidget);
   });
 }
 

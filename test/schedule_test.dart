@@ -85,6 +85,14 @@ void main() {
     expect(dayTypeFor(DateTime(2027, 3, 11), null), DayType.bayram);
     expect(dayTypeFor(DateTime(2026, 12, 6), null), DayType.pazar);
     expect(dayTypeFor(DateTime(2026, 12, 10), '1 Receb 1448'), DayType.persembe);
+    // Kullanıcının girdiği başlangıç geçerli: 3 Aralık Perşembe Ramazan değil, girilen tarihten itibaren Ramazan.
+    expect(dayTypeFor(DateTime(2026, 12, 3), null), DayType.persembe);
+    final start = DateTime(2027, 2, 9);
+    expect(dayTypeFor(DateTime(2027, 2, 8), null, ramadanStart: start), DayType.pazartesiOruc);
+    expect(dayTypeFor(DateTime(2027, 2, 9), null, ramadanStart: start), DayType.ramazanSpor);
+    expect(dayTypeFor(DateTime(2027, 3, 10), null, ramadanStart: start), DayType.ramazanNormal);
+    expect(dayTypeFor(DateTime(2027, 3, 11), null, ramadanStart: start), DayType.bayram);
+    expect(dayTypeFor(DateTime(2027, 3, 10), '1 Şevval 1448', ramadanStart: start), DayType.bayram);
   });
 
   test('bayram: iş, ALES, Dr. Forte, spor yok', () {

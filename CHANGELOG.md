@@ -4,6 +4,18 @@ Sürümler [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar.
 `pubspec.yaml` içindeki `version: X.Y.Z+N` ile git tag'i `vX.Y.Z` her zaman aynı olmalı
 (`+N` = Android versionCode, her yayında 1 artar).
 
+## [Yayınlanmadı]
+### Eklendi
+- **Kitaplar sekmesi:** Risale-i Nur külliyatı (17 eser, çizilmiş kapaklarla) ve Satranç (Stefan Zweig) hazır; kaldığın sayfa, toplam sayfa, kapak fotoğrafı, "bitti" işareti ve Bitirdiklerim rafı.
+- **Kilo hep önde:** Bugün ve Kilo ekranının en üstünde büyük kilo kartı (hedefe ilerleme, seri, son tartı farkı); gün gün kayıt listesi; 10 gram hassasiyet; kilo alınca uyarı.
+- **Sıradaki madde ve saniye saniye geri sayım**, günün tamamlanma çubuğu.
+- **Ana ekran widget'ı:** Bugünün 6 vakti, sıradaki vurgulu, saniye saniye kalan süre.
+- **Puan ve rozetler:** Yapılan maddeler puan kazandırır (namaz 10, spor 20, ALES 15…), mükemmel gün +50, seviyeler, 18 rozet, yeni rozette kutlama.
+- **Ramazan başlangıcı** Bugün ekranından değiştirilebilir (varsayılan 8 Şubat 2027).
+### Değişti
+- **Yeni logo:** İç içe iki sekiz köşeli yıldız ve kehribar baklava (sebat: sağlam durmak). Uygulama ikonu, Android 13 temalı ikon, bildirim ikonu, widget; kaynak `design-system/sebat/logo.py`.
+- Program maddeleri artık bildirim göndermez; sadece her gün 10:00'da tartı hatırlatması.
+
 ## [0.2.0] - 2026-12-02
 ### Eklendi
 - **Bugün ekranı:** Günün programı vakitlere göre; şu anki madde vurgulu, maddeler dokunarak "yapıldı" işaretlenir, günler arası gezinme, sıradaki namaza kalan süre.

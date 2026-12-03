@@ -1,3 +1,7 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/clock.dart';
+
 enum DayType {
   pazartesiOruc('Pazartesi · Oruç'),
   sali('Spor günü'),
@@ -16,23 +20,27 @@ enum DayType {
   bool get isRamadan => this == ramazanNormal || this == ramazanSpor || this == ramazanPazar;
 }
 
-// shortcut: Diyanet önbelleği yoksa kullanılan sabit Ramazan 1448 tarihleri; Diyanet hicri tarihi varsa o geçerli.
-final _ramadanStart = DateTime(2027, 2, 8);
-final _ramadanEnd = DateTime(2027, 3, 9);
-final _bayramEnd = DateTime(2027, 3, 12);
+/// Ramazan 1448'in Diyanet takvimine göre ilk günü; kullanıcı uygulamadan değiştirebilir.
+final defaultRamadanStart = DateTime(2027, 2, 8);
+
+DateTime ramadanStartOf(SharedPreferences p) {
+  final s = p.getString('ramadanStart');
+  return s == null ? defaultRamadanStart : DateTime.parse(s);
+}
+
+Future<void> setRamadanStart(SharedPreferences p, DateTime d) => p.setString('ramadanStart', dateKey(d));
 
 final _bayramHijri = RegExp(r'^[123] Şevval');
 
-DayType dayTypeFor(DateTime day, String? hijri) {
-  final d = DateTime(day.year, day.month, day.day);
-  final bool ramadan, bayram;
-  if (hijri != null) {
-    ramadan = hijri.contains('Ramazan');
-    bayram = _bayramHijri.hasMatch(hijri);
-  } else {
-    ramadan = !d.isBefore(_ramadanStart) && !d.isAfter(_ramadanEnd);
-    bayram = d.isAfter(_ramadanEnd) && !d.isAfter(_bayramEnd);
-  }
+/// Ramazan, girilen başlangıçtan itibaren 30 gün; sonraki 3 gün bayram.
+/// Diyanet hicri tarihi "1-3 Şevval" diyorsa (29 günlük ay) bayram ondan bilinir.
+DayType dayTypeFor(DateTime day, String? hijri, {DateTime? ramadanStart}) {
+  final d = DateTime.utc(day.year, day.month, day.day);
+  final s = ramadanStart ?? defaultRamadanStart;
+  final i = d.difference(DateTime.utc(s.year, s.month, s.day)).inDays;
+  final hijriBayram = hijri != null && _bayramHijri.hasMatch(hijri);
+  final bayram = hijriBayram || (hijri == null && i >= 30 && i < 33);
+  final ramadan = !bayram && i >= 0 && i < 30;
   if (bayram) return DayType.bayram;
   final w = d.weekday;
   if (ramadan) {

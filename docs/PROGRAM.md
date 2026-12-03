@@ -93,7 +93,7 @@ ALES dönüşümü:
 | 22:15–23:00 | Aile vakti |
 | 23:00 | Uyku |
 
-## Ramazan (1448 / 2027 — yaklaşık 8 Şubat – 9 Mart, tarihler Diyanet takviminden doğrulanacak)
+## Ramazan (1448 / 2027 — 8 Şubat'tan itibaren 30 gün; başlangıç günü Bugün ekranındaki Ramazan çipinden değiştirilir)
 
 Şubat vakitleri yaklaşık: imsak ~05:40, güneş ~07:05, akşam ~17:55, yatsı ~19:20. Gün boyu öğün yok.
 ALES konusu ve gün tipi (spor) normal haftadaki gibi.
@@ -122,6 +122,7 @@ ALES konusu ve gün tipi (spor) normal haftadaki gibi.
 2 keto öğün (13:00 ve 18:45); Risale ve oyun akşam; günün geri kalanı **Aile vakti**.
 
 ## Kilo takibi
-- Her sabah uyanınca, tuvaletten sonra ve aç karnına tartı.
+- Her gün 10:00–11:00 arası aç karnına tartı; 10:00'da tek bildirim gelir (program maddeleri bildirim göndermez, uygulamada sıradaki madde ve geri sayım görünür).
+- Kilo 10 gram hassasiyetle gün gün kaydedilir; önceki tartıdan fazlaysa uygulama uyarır.
 - VKİ = kilo / 1.83² (başlangıç 31.5, "Obez 1. derece"); normal sınıfın üst sınırı 83.7 kg.
 - Uygulama büyük puntoyla bugünkü kiloyu, VKİ'yi, toplam verilen kiloyu ve 7 günlük ortalamayı gösterir. Keto'nun ilk haftalarındaki su kaybı dalgalanmasını ortalama yumuşatır.

@@ -36,4 +36,21 @@ void main() {
     expect(s.avg7(DateTime(2026, 12, 12)), closeTo(104.0, 1e-9));
     expect(s.avg7(DateTime(2026, 11, 20)), isNull);
   });
+
+  test('10 gram hassasiyet, kgText, önceki tartı ve seri', () async {
+    expect(parseKg('104,856'), 104.86);
+    expect(kgText(104.8), '104.8');
+    expect(kgText(104.85), '104.85');
+    expect(kgText(105), '105.0');
+    SharedPreferences.setMockInitialValues({});
+    final s = WeightStore(await SharedPreferences.getInstance());
+    expect(s.previousBefore(DateTime(2026, 12, 3)), startKg);
+    await s.put(DateTime(2026, 12, 1), 105);
+    await s.put(DateTime(2026, 12, 2), 104.9);
+    await s.put(DateTime(2026, 12, 3), 105.05);
+    expect(s.previousBefore(DateTime(2026, 12, 3)), 104.9);
+    expect(s.streak(DateTime(2026, 12, 3)), 3);
+    expect(s.streak(DateTime(2026, 12, 4)), 3); // bugün henüz girilmedi, seri bozulmaz
+    expect(s.streak(DateTime(2026, 12, 5)), 0);
+  });
 }

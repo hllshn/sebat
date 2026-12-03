@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../core/clock.dart';
-import '../core/theme.dart';
+import '../core/format.dart';
 import 'weight_chart.dart';
+import 'weight_hero.dart';
 import 'weight_store.dart';
 
 class WeightScreen extends StatefulWidget {
@@ -21,24 +22,16 @@ class _WeightScreenState extends State<WeightScreen> {
     return DateTime(n.year, n.month, n.day);
   }
 
-  Future<void> _enter() async {
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _EntrySheet(store: widget.store, day: _today),
-    );
-    if (saved == true) setState(() {});
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: widget.store, builder: _build);
+
+  Widget _build(BuildContext context, Widget? _) {
     final theme = Theme.of(context);
     final kg = widget.store.latest() ?? startKg;
     final avg = widget.store.avg7(_today);
-    final lost = startKg - kg;
     final b = bmi(kg);
     final all = widget.store.all();
+    final history = widget.store.entries();
     final days = [for (var i = _range - 1; i >= 0; i--) DateTime(_today.year, _today.month, _today.day - i)];
 
     Widget stat(String label, String value) => Expanded(
@@ -52,45 +45,13 @@ class _WeightScreenState extends State<WeightScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            decoration: BoxDecoration(color: amberSurface(context), borderRadius: BorderRadius.circular(20)),
-            child: Column(children: [
-              Text(all.isEmpty ? 'Başlangıç kilosu' : 'Son kilo', style: theme.textTheme.titleMedium),
-              Semantics(
-                label: '${kg.toStringAsFixed(1)} kilogram',
-                excludeSemantics: true,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(kg.toStringAsFixed(1),
-                        style: theme.textTheme.displayLarge?.copyWith(fontSize: 72, fontWeight: FontWeight.w800)),
-                    const SizedBox(width: 6),
-                    Text('kg', style: theme.textTheme.headlineSmall),
-                  ],
-                ),
-              ),
-              Text(
-                lost >= 0 ? 'Başlangıçtan −${lost.toStringAsFixed(1)} kg' : 'Başlangıçtan +${(-lost).toStringAsFixed(1)} kg',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-              ),
-            ]),
-          ),
+          WeightHero(store: widget.store),
           const SizedBox(height: 16),
           Row(children: [
             stat('VKİ · ${bmiClass(b)}', b.toStringAsFixed(1)),
-            stat('7 günlük ort.', avg == null ? '—' : avg.toStringAsFixed(1)),
-            stat('Hedef (normal)', '${normalMaxKg.toStringAsFixed(1)} kg'),
+            stat('7 günlük ort.', avg == null ? '—' : kgText(avg)),
+            stat('Hedef (normal)', '${kgText(normalMaxKg)} kg'),
           ]),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-            onPressed: _enter,
-            icon: const Icon(Icons.add),
-            label: const Text('Bugünkü kiloyu gir', style: TextStyle(fontSize: 18)),
-          ),
           const SizedBox(height: 24),
           Row(children: [
             Expanded(child: Text('Grafik', style: theme.textTheme.titleMedium)),
@@ -109,66 +70,42 @@ class _WeightScreenState extends State<WeightScreen> {
           const SizedBox(height: 8),
           Text('Nokta: günlük tartı · Çizgi: 7 günlük ortalama',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 24),
+          Text('Günlük kayıt', style: theme.textTheme.titleMedium),
+          if (history.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text('Henüz kayıt yok. İlk tartını gir!', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+            ),
+          for (var i = history.length - 1; i >= 0; i--) _HistoryRow(entry: history[i], prev: i == 0 ? startKg : history[i - 1].value),
         ],
       ),
     );
   }
 }
 
-class _EntrySheet extends StatefulWidget {
-  const _EntrySheet({required this.store, required this.day});
-  final WeightStore store;
-  final DateTime day;
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({required this.entry, required this.prev});
+  final MapEntry<String, double> entry;
+  final double prev;
 
   @override
-  State<_EntrySheet> createState() => _EntrySheetState();
-}
-
-class _EntrySheetState extends State<_EntrySheet> {
-  final _ctrl = TextEditingController();
-  String? _error;
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final diff = entry.value - prev;
+    final up = diff > 0;
+    final color = diff == 0 ? theme.colorScheme.onSurfaceVariant : (up ? const Color(0xFFDC2626) : const Color(0xFF059669));
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(longDate(DateTime.parse(entry.key))),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(diff == 0 ? '±0' : '${up ? '+' : '−'}${kgText(diff.abs())}',
+            style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+        const SizedBox(width: 16),
+        Text('${kgText(entry.value)} kg',
+            style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
+      ]),
+    );
   }
-
-  Future<void> _save() async {
-    final kg = parseKg(_ctrl.text);
-    if (kg == null) {
-      setState(() => _error = '30 ile 300 arasında bir kilo yazın, ör. 104,8');
-      return;
-    }
-    await widget.store.put(widget.day, kg);
-    if (mounted) Navigator.pop(context, true);
-  }
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.of(context).viewInsets.bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Bugünkü kilo', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 16),
-            TextField(
-              key: const Key('kgField'),
-              controller: _ctrl,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
-              decoration: InputDecoration(labelText: 'Kilo (kg)', errorText: _error, border: const OutlineInputBorder()),
-              onSubmitted: (_) => _save(),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-              onPressed: _save,
-              child: const Text('Kaydet'),
-            ),
-          ],
-        ),
-      );
 }

@@ -37,7 +37,7 @@ class _SetupScreenState extends State<SetupScreen> {
             Text('Hoş geldin', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Text(
-              'Sebat her maddeyi saatinde hatırlatır. Xiaomi telefonlar pil tasarrufu için uygulamaları kapatabildiğinden '
+              'Sebat her sabah 10:00\'da tartı hatırlatması gönderir. Xiaomi telefonlar pil tasarrufu için uygulamaları kapatabildiğinden '
               'üç ayarı bir kez yapman gerekiyor.',
               style: theme.textTheme.bodyLarge,
             ),

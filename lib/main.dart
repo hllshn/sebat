@@ -5,6 +5,8 @@ import 'core/clock.dart';
 import 'notify/notifier.dart';
 import 'setup/setup_screen.dart';
 import 'core/theme.dart';
+import 'books/book_store.dart';
+import 'books/books_screen.dart';
 import 'kitchen/kitchen_screen.dart';
 import 'prayer/prayer_repo.dart';
 import 'program/done_store.dart';
@@ -12,6 +14,7 @@ import 'program/models.dart';
 import 'today/today_screen.dart';
 import 'weight/weight_screen.dart';
 import 'weight/weight_store.dart';
+import 'widget/widget_plan.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -71,13 +74,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   late final repo = PrayerRepo(widget.prefs);
   late final done = DoneStore(widget.prefs);
   late final weights = WeightStore(widget.prefs);
+  late final books = BookStore(widget.prefs);
   final _meal = ValueNotifier<Meal?>(null);
   bool _notifOff = false;
   int _tab = 0;
 
   void _openMeal(Meal meal) {
     _meal.value = meal;
-    setState(() => _tab = 2);
+    setState(() => _tab = 3);
   }
 
   @override
@@ -103,27 +107,31 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Future<void> _reschedule({bool force = false}) async {
     final n = widget.notifier;
     if (n == null) return;
+    await saveWidgetPlan(widget.prefs, repo);
     final off = !await n.enabled();
     if (mounted && off != _notifOff) setState(() => _notifOff = off);
     final today = dateKey(nowTr());
     if (!force && widget.prefs.getString('scheduledOn') == today) return;
     await repo.sync();
-    await n.scheduleWeek(repo);
+    await saveWidgetPlan(widget.prefs, repo); // Diyanet vakitleriyle tekrar
+    await n.scheduleWeek();
     await widget.prefs.setString('scheduledOn', today);
   }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      TodayScreen(repo: repo, done: done, onOpenMeal: _openMeal, initialDay: widget.day),
+      TodayScreen(
+          prefs: widget.prefs, repo: repo, done: done, weights: weights, books: books, onOpenMeal: _openMeal, initialDay: widget.day),
       WeightScreen(store: weights),
+      BooksScreen(store: books),
       KitchenScreen(meal: _meal),
     ];
     return Scaffold(
       body: Column(children: [
         if (_notifOff)
           MaterialBanner(
-            content: const Text('Bildirimler kapalı, hatırlatmalar gelmez.'),
+            content: const Text('Bildirimler kapalı, tartı hatırlatması gelmez.'),
             leading: const Icon(Icons.notifications_off_outlined),
             actions: [
               TextButton(
@@ -143,6 +151,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: 'Bugün'),
           NavigationDestination(icon: Icon(Icons.monitor_weight_outlined), selectedIcon: Icon(Icons.monitor_weight), label: 'Kilo'),
+          NavigationDestination(icon: Icon(Icons.auto_stories_outlined), selectedIcon: Icon(Icons.auto_stories), label: 'Kitaplar'),
           NavigationDestination(icon: Icon(Icons.restaurant_menu_outlined), selectedIcon: Icon(Icons.restaurant_menu), label: 'Mutfak'),
         ],
       ),

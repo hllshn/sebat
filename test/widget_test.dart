@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sebat/core/clock.dart';
 import 'package:sebat/main.dart';
 import 'package:sebat/notify/notifier.dart';
-import 'package:sebat/prayer/prayer_repo.dart';
 import 'package:sebat/today/today_screen.dart';
+import 'package:sebat/weight/weight_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -17,7 +17,20 @@ void main() {
     expect(find.text('Bugün'), findsWidgets);
     expect(find.text('Kilo'), findsOneWidget);
     expect(find.text('Mutfak'), findsOneWidget);
-    expect(find.text('Uyanış, sabah namazı'), findsOneWidget);
+    expect(find.text('Kitaplar'), findsOneWidget);
+    expect(find.text('Sıradaki'), findsNothing); // başka gün açıldı
+    await tester.scrollUntilVisible(find.text('Uyanış, sabah namazı'), 200,
+        scrollable: find.descendant(of: find.byType(TodayScreen), matching: find.byType(Scrollable)).first);
+    await tester.tap(find.text('Uyanış, sabah namazı'));
+    await tester.pump();
+    expect(find.text('+10 puan · Uyanış, sabah namazı'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Yeni rozet: İlk adım'), findsOneWidget);
+    await tester.tap(find.text('Elhamdülillah'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.textContaining('Bugün +10'), -200,
+        scrollable: find.descendant(of: find.byType(TodayScreen), matching: find.byType(Scrollable)).first);
+    expect(find.textContaining('Bugün +10'), findsOneWidget);
   });
 
   testWidgets('kilo girişi: hatalı değerde alan altında uyarı, virgüllü değer kaydedilir', (tester) async {
@@ -28,7 +41,7 @@ void main() {
     await tester.tap(find.text('Kilo'));
     await tester.pumpAndSettle();
     expect(find.text('105.5'), findsOneWidget);
-    await tester.tap(find.text('Bugünkü kiloyu gir'));
+    await tester.tap(find.textContaining('kiloyu gir'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('kgField')), 'abc');
     await tester.tap(find.text('Kaydet'));
@@ -39,6 +52,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('104.8'), findsNWidgets(2)); // son kilo + 7 günlük ortalama
     expect(find.text('Başlangıçtan −0.7 kg'), findsOneWidget);
+    expect(find.text('Harika! −0.7 kg. Devam!'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('104.8 kg'), 300, scrollable: find.descendant(of: find.byType(WeightScreen), matching: find.byType(Scrollable)).first);
+    expect(find.text('104.8 kg'), findsOneWidget); // günlük kayıt satırı
+  });
+
+  testWidgets('önceki tartıdan fazlaysa kilo aldın uyarısı çıkar, 2 hane saklanır', (tester) async {
+    initClock();
+    SharedPreferences.setMockInitialValues({
+      'setupDone': true,
+      'diyanetSyncedOn': dateKey(nowTr()),
+      'weights': '{"2020-01-01": 104.5}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(SebatApp(prefs: prefs));
+    await tester.tap(find.text('Kilo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('kiloyu gir'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('kgField')), '104,85');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kilo aldın: +0.35 kg'), findsOneWidget);
+    await tester.tap(find.text('Anladım'));
+    await tester.pumpAndSettle();
+    expect(find.text('104.85'), findsWidgets);
+    expect(find.textContaining('Bugün dikkat'), findsOneWidget);
+  });
+
+  testWidgets('kitaplık: Risale rafı ve Satranç hazır; sayfa girilir, bitince Bitirdiklerim\'e geçer', (tester) async {
+    initClock();
+    SharedPreferences.setMockInitialValues({'setupDone': true, 'diyanetSyncedOn': dateKey(nowTr())});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(SebatApp(prefs: prefs));
+    await tester.tap(find.text('Kitaplar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Risale-i Nur Külliyatı'), findsOneWidget);
+    expect(find.text('Sözler'), findsWidgets);
+    expect(find.text('Satranç'), findsWidgets);
+    await tester.tap(find.text('Satranç').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('pageField')), '42');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sayfa 42'), findsOneWidget);
+    await tester.tap(find.text('Satranç').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bitti olarak işaretle'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 kitap bitti · 0 kitap okunuyor'), findsOneWidget);
+    expect(prefs.getString('books'), contains('"finishedOn":"${dateKey(nowTr())}"'));
   });
 
   testWidgets('öğün satırındaki tarif düğmesi Mutfak\'ı o öğünle açar', (tester) async {
@@ -62,7 +125,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(SebatApp(prefs: prefs, notifier: _OffNotifier()));
     await tester.pumpAndSettle();
-    expect(find.text('Bildirimler kapalı, hatırlatmalar gelmez.'), findsOneWidget);
+    expect(find.text('Bildirimler kapalı, tartı hatırlatması gelmez.'), findsOneWidget);
     expect(find.text('Aç'), findsOneWidget);
   });
 }
@@ -73,5 +136,5 @@ class _OffNotifier extends Notifier {
   @override
   Future<bool> requestPermission() async => false;
   @override
-  Future<int> scheduleWeek(PrayerRepo repo) async => 0;
+  Future<int> scheduleWeek() async => 0;
 }

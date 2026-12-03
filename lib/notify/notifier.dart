@@ -4,11 +4,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../core/clock.dart';
-import '../core/format.dart';
-import '../prayer/prayer_repo.dart';
-import '../program/day_type.dart';
-import '../program/models.dart';
-import '../program/schedule.dart';
 
 class PlannedNotification {
   const PlannedNotification(this.id, this.at, this.title, this.body);
@@ -28,29 +23,14 @@ int _stableId(String s) {
   return h & 0x7fffffff;
 }
 
-List<PlannedNotification> planNotifications(List<List<Item>> days, tz.TZDateTime now) {
-  final out = <PlannedNotification>[];
-  void add(String key, tz.TZDateTime at, String title, String body) {
-    if (at.isAfter(now)) out.add(PlannedNotification(_stableId(key), at, title, body));
-  }
-
-  for (final items in days) {
-    for (final i in items) {
-      final key = dateKey(i.start);
-      final body = i.meal != null
-          ? '${i.meal!.label} · tarifler Mutfak sekmesinde'
-          : i.duration != null
-              ? minutesText(i.duration!.inMinutes)
-              : 'Sebat';
-      add('$key/${i.id}', i.start, i.title, body);
-      if (i.id == 'namaz-sabah') {
-        add('$key/tarti', i.start.add(const Duration(minutes: 5)), 'Tartılma zamanı',
-            'Aç karnına tartılıp Kilo sekmesine yaz');
-      }
-    }
-  }
-  return out;
-}
+/// Program maddeleri bildirim göndermez (uygulamada sıradaki madde ve geri sayım var);
+/// sadece her gün 10:00'da tartı hatırlatması.
+List<PlannedNotification> planNotifications(List<DateTime> days, tz.TZDateTime now) => [
+      for (final d in days)
+        if (trAt(d, 10, 0).isAfter(now))
+          PlannedNotification(_stableId('${dateKey(d)}/tarti'), trAt(d, 10, 0), 'Tartılma zamanı',
+              '10:00–11:00 arası aç karnına tartıl, kiloyu Sebat\'a yaz'),
+    ];
 
 class Notifier {
   final _plugin = FlutterLocalNotificationsPlugin();
@@ -58,8 +38,8 @@ class Notifier {
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
       'program',
-      'Program hatırlatmaları',
-      channelDescription: 'Programdaki her maddenin saatinde gelen hatırlatma',
+      'Tartı hatırlatması',
+      channelDescription: 'Her gün 10:00 tartı hatırlatması',
       importance: Importance.high,
       priority: Priority.high,
       icon: 'ic_stat_sebat',
@@ -82,16 +62,9 @@ class Notifier {
   Future<bool> enabled() async => await _android?.areNotificationsEnabled() ?? false;
 
   /// Bugünden itibaren 7 günü baştan planlar; planlanabilen bildirim sayısını döner.
-  Future<int> scheduleWeek(PrayerRepo repo) async {
+  Future<int> scheduleWeek() async {
     final now = nowTr();
-    final days = [
-      for (var i = 0; i < 7; i++)
-        () {
-          final d = DateTime(now.year, now.month, now.day + i);
-          final t = repo.forDay(d);
-          return buildDay(d, t, dayTypeFor(d, t.hijri));
-        }(),
-    ];
+    final days = [for (var i = 0; i < 7; i++) DateTime(now.year, now.month, now.day + i)];
     final plan = planNotifications(days, now);
     // Tepsideki (gösterilmiş) bildirimlere dokunma, sadece bekleyenleri sil.
     await _plugin.cancelAllPendingNotifications();

@@ -6,8 +6,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sebat/core/clock.dart';
 import 'package:sebat/notify/notifier.dart';
-import 'package:sebat/prayer/prayer_repo.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,24 +29,20 @@ void main() {
   tearDown(() => debugDefaultTargetPlatformOverride = null);
 
   test('bir madde planlanamazsa diğerleri yine planlanır, hata dışarı taşmaz', () async {
-    SharedPreferences.setMockInitialValues({});
-    final repo = PrayerRepo(await SharedPreferences.getInstance());
-    final n = await Notifier().scheduleWeek(repo);
+    final n = await Notifier().scheduleWeek();
     final zoned = calls.where((c) => c.method == 'zonedSchedule').length;
-    expect(zoned, greaterThan(50));
+    expect(zoned, greaterThanOrEqualTo(6));
     expect(n, zoned - 1);
   });
 
   test('tepsideki bildirimleri silmez, sadece bekleyenleri iptal eder', () async {
-    SharedPreferences.setMockInitialValues({});
-    await Notifier().scheduleWeek(PrayerRepo(await SharedPreferences.getInstance()));
+    await Notifier().scheduleWeek();
     expect(calls.map((c) => c.method), isNot(contains('cancelAll')));
     expect(calls.map((c) => c.method), contains('cancelAllPendingNotifications'));
   });
 
   test('Doze uykusunda gecikmemesi için alarmClock modu kullanılır', () async {
-    SharedPreferences.setMockInitialValues({});
-    await Notifier().scheduleWeek(PrayerRepo(await SharedPreferences.getInstance()));
+    await Notifier().scheduleWeek();
     final z = calls.firstWhere((c) => c.method == 'zonedSchedule');
     expect(((z.arguments as Map)['platformSpecifics'] as Map)['scheduleMode'], 'alarmClock');
   });

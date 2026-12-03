@@ -11,7 +11,7 @@
 ![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-0.3.0-065F46?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-uygulama-F59E0B?style=flat-square&logo=android&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-065F46?style=flat-square&logo=flutter&logoColor=white)
-![Testler](https://img.shields.io/badge/test-55%20ge%C3%A7iyor-059669?style=flat-square)
+![Testler](https://img.shields.io/badge/test-59%20ge%C3%A7iyor-059669?style=flat-square)
 
 </div>
 
@@ -36,7 +36,7 @@
 
 🏆 **Puan ve rozetler.** İşaretlenen her madde puan kazandırır. Seviyeler Mübtedi'den Kâmil'e kadar gider, 18 rozet var, mükemmel güne bonus verilir.
 
-🥑 **Keto mutfak.** 75 tarif (7'si kaynaklı keto tatlı, haftada bir hakkı takip edilir), ana malzemeye göre renkli kartlar, denediklerine yıldız puanı, ada ya da malzemeye göre arama, öğüne göre filtre, elindeki malzemeye göre öneri.
+🥑 **Keto mutfak.** 75 tarif; net karbonhidrat USDA verisiyle malzeme malzeme hesaplanır, 7 keto tatlı kaynaklı ve haftada bir hakkı takip edilir, ana malzemeye göre renkli kartlar, denediklerine yıldız puanı, ada ya da malzemeye göre arama, öğüne göre filtre, elindeki malzemeye göre öneri.
 
 </td>
 </tr>
@@ -65,7 +65,7 @@ flutter build apk --release
 ## 🛠️ Geliştirme
 
 ```bash
-flutter test      # 55 test
+flutter test      # 59 test
 flutter analyze
 ```
 

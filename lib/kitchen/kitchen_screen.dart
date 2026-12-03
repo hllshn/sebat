@@ -5,6 +5,7 @@ import '../core/format.dart';
 import '../program/models.dart';
 import 'dessert.dart';
 import 'kitchen.dart';
+import 'nutrition.dart';
 import 'ratings.dart';
 import 'recipes.dart';
 
@@ -332,7 +333,12 @@ class RecipePage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('🧺 Malzemeler', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                Row(children: [
+                  Expanded(
+                    child: Text('🧺 Malzemeler', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                  ),
+                  Text(recipe.servings == null ? 'net karb.' : 'net karb. (tümü)', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                ]),
                 const SizedBox(height: 8),
                 for (final (name, amount) in recipe.ingredients)
                   Padding(
@@ -344,6 +350,12 @@ class RecipePage extends StatelessWidget {
                       Text(amount,
                           style: theme.textTheme.bodyLarge
                               ?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
+                      SizedBox(
+                        width: 56,
+                        child: Text('${(ingredientNetCarb(name, amount) ?? 0).toStringAsFixed(1)} g',
+                            textAlign: TextAlign.end,
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                      ),
                     ]),
                   ),
               ]),
@@ -366,10 +378,11 @@ class RecipePage extends StatelessWidget {
               ),
             const SizedBox(height: 20),
             if (recipe.source != null)
-              SelectableText('📖 Kaynak: ${recipe.source}',
+              SelectableText('📖 Kaynak: ${recipe.source}\nNet karbonhidrat kaynağın verdiği değer; malzeme satırlarındaki değerler USDA ile hesaplandı.',
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant))
             else
-              Text('Bu tarif bir kaynaktan alınmadı; ölçüler ve karbonhidrat tahminidir.',
+              Text('Sebat tarifi. Net karbonhidrat, malzeme malzeme USDA FoodData Central verisiyle hesaplandı'
+                  '${recipe.servings == null ? '' : ' ve ${recipe.servings} porsiyona bölündü'}.',
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ]),
         ),

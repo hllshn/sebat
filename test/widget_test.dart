@@ -12,7 +12,7 @@ void main() {
     initClock();
     SharedPreferences.setMockInitialValues({'setupDone': true, 'diyanetSyncedOn': dateKey(nowTr())});
     final prefs = await SharedPreferences.getInstance();
-    await tester.pumpWidget(SebatApp(prefs: prefs, day: DateTime(2026, 12, 4)));
+    await tester.pumpWidget(SebatApp(prefs: prefs, day: DateTime(2027, 1, 8)));
     await tester.pump();
     expect(find.text('Bugün'), findsWidgets);
     expect(find.text('Kilo'), findsOneWidget);
@@ -108,7 +108,7 @@ void main() {
     initClock();
     SharedPreferences.setMockInitialValues({'setupDone': true, 'diyanetSyncedOn': dateKey(nowTr())});
     final prefs = await SharedPreferences.getInstance();
-    await tester.pumpWidget(SebatApp(prefs: prefs, day: DateTime(2026, 12, 4)));
+    await tester.pumpWidget(SebatApp(prefs: prefs, day: DateTime(2027, 1, 8)));
     await tester.pump();
     await tester.scrollUntilVisible(find.byTooltip('Tarifler'), 200,
         scrollable: find.descendant(of: find.byType(TodayScreen), matching: find.byType(Scrollable)).first);

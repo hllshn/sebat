@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/clock.dart';
 import '../core/format.dart';
+import '../core/theme.dart';
 import 'weight_chart.dart';
 import 'weight_hero.dart';
 import 'weight_store.dart';
@@ -42,7 +43,7 @@ class _WeightScreenState extends State<WeightScreen> {
         children: [
           WeightHero(store: widget.store),
           const SizedBox(height: 16),
-          Row(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             stat('VKİ · ${bmiClass(b)}', b.toStringAsFixed(1)),
             stat('7 günlük ort.', avg == null ? '—' : kgText(avg)),
             stat('Hedef (normal)', '${kgText(normalMaxKg)} kg'),
@@ -84,10 +85,7 @@ class _WeightScreenState extends State<WeightScreen> {
             Text('Düzenlemek için kayda dokun, silmek için sola kaydır.',
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           if (history.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text('Henüz kayıt yok. İlk tartını gir!', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-            ),
+            const EmptyState(text: 'Henüz kayıt yok. İlk tartın yukarıdaki butondan.'),
           for (var i = history.length - 1; i >= 0; i--) Dismissible(
               key: ValueKey(history[i].key),
               direction: DismissDirection.endToStart,
@@ -132,7 +130,7 @@ class _HistoryRow extends StatelessWidget {
     final theme = Theme.of(context);
     final diff = entry.value - prev;
     final up = diff > 0;
-    final color = diff == 0 ? theme.colorScheme.onSurfaceVariant : (up ? const Color(0xFFDC2626) : const Color(0xFF059669));
+    final color = diff == 0 ? theme.colorScheme.onSurfaceVariant : (up ? kBad : kGood);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       onTap: onTap,

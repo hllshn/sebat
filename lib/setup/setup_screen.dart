@@ -1,6 +1,7 @@
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:flutter/material.dart';
 
+import '../core/theme.dart';
 import '../notify/notifier.dart';
 
 const _pkg = 'package:com.xelil.sebat';
@@ -29,11 +30,14 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final steps = [_notif, _battery, _autostart, _tested].where((d) => d).length;
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            const Align(alignment: Alignment.centerLeft, child: SebatLogo(size: 64)),
+            const SizedBox(height: 16),
             Text('Hoş geldin', style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Text(
@@ -41,7 +45,18 @@ class _SetupScreenState extends State<SetupScreen> {
               'üç ayarı bir kez yapman gerekiyor.',
               style: theme.textTheme.bodyLarge,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            Row(children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(value: steps / 4, minHeight: 8, color: kGold),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text('$steps/4', style: const TextStyle(fontWeight: FontWeight.w700)),
+            ]),
+            const SizedBox(height: 16),
             _Step(
               n: 1,
               title: 'Bildirim izni',

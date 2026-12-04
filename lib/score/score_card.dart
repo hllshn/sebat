@@ -1,20 +1,28 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../books/book_store.dart';
 import '../core/clock.dart';
+import '../core/theme.dart';
 import '../weight/weight_store.dart';
 import 'score.dart';
 
-const _gold = Color(0xFFF59E0B);
+const _gold = kGold;
 
 Future<void> showCelebration(BuildContext context, IconData icon, String title, String text) => showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
         icon: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0.3, end: 1),
-          duration: const Duration(milliseconds: 600),
-          curve: Curves.elasticOut,
-          builder: (_, v, child) => Transform.scale(scale: v, child: child),
+          tween: Tween(begin: 0, end: 1),
+          duration: MediaQuery.of(c).disableAnimations ? Duration.zero : const Duration(milliseconds: 900),
+          builder: (_, v, child) => CustomPaint(
+            painter: _Burst(v),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Transform.scale(scale: 0.3 + 0.7 * Curves.elasticOut.transform((v * 1.5).clamp(0, 1)), child: child),
+            ),
+          ),
           child: CircleAvatar(
             radius: 40,
             backgroundColor: _gold,
@@ -26,6 +34,35 @@ Future<void> showCelebration(BuildContext context, IconData icon, String title, 
         actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Elhamdülillah'))],
       ),
     );
+
+/// Kutlamada rozetin etrafından bir kez dağılan altın baklavalar (logodaki merkez taş).
+class _Burst extends CustomPainter {
+  _Burst(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t == 0 || t == 1) return;
+    final c = size.center(Offset.zero);
+    final p = Paint()..color = kGold.withValues(alpha: 1 - t);
+    for (var i = 0; i < 12; i++) {
+      final a = i * math.pi / 6;
+      final o = c + Offset(math.cos(a), math.sin(a)) * (44 + 26 * Curves.easeOut.transform(t));
+      final r = i.isEven ? 6.0 : 4.0;
+      canvas.drawPath(
+          Path()
+            ..moveTo(o.dx, o.dy - r)
+            ..lineTo(o.dx + r, o.dy)
+            ..lineTo(o.dx, o.dy + r)
+            ..lineTo(o.dx - r, o.dy)
+            ..close(),
+          p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Burst old) => old.t != t;
+}
 
 /// Seviye, bugünkü ve toplam puan, seri; dokununca rozetler.
 class ScoreCard extends StatelessWidget {
@@ -46,7 +83,7 @@ class ScoreCard extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(4, 8, 4, 4),
       color: theme.colorScheme.surfaceContainerHigh,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         onTap: () => showModalBottomSheet<void>(
           context: context,
           isScrollControlled: true,
@@ -68,12 +105,13 @@ class ScoreCard extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Seviye ${score.level} · ${score.levelName}',
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                  Text('Bugün +${score.dayPoints(day)} · Toplam ${score.total} puan',
+                  CountText(score.total.toDouble(),
+                      format: (v) => 'Bugün +${score.dayPoints(day)} · Toplam ${v.round()} puan',
                       style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
                 ]),
               ),
               if (streak > 0) ...[
-                const Icon(Icons.local_fire_department, color: Color(0xFFEA580C)),
+                const Icon(Icons.local_fire_department, color: kStreak),
                 Text('$streak', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 const SizedBox(width: 10),
               ],

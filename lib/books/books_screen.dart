@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../core/clock.dart';
 import '../core/format.dart';
+import '../core/theme.dart';
 import 'book_store.dart';
 
 class BooksScreen extends StatelessWidget {
@@ -173,7 +174,7 @@ class BookCover extends StatelessWidget {
                   maxLines: 4,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      color: fg, fontWeight: FontWeight.w800, fontSize: width * 0.13, height: 1.15, fontFamily: 'serif')),
+                      color: fg, fontWeight: FontWeight.w800, fontSize: width * 0.13, height: 1.15)),
               const Spacer(),
               Text(book.risale ? 'RİSALE-İ NUR' : book.author.toUpperCase(),
                   textAlign: TextAlign.center,
@@ -215,7 +216,7 @@ class _GridBook extends StatelessWidget {
                     top: 4,
                     child: CircleAvatar(
                       radius: 12,
-                      backgroundColor: Color(0xFF059669),
+                      backgroundColor: kGood,
                       child: Icon(Icons.check, size: 16, color: Colors.white, semanticLabel: 'Bitti'),
                     ),
                   ),
@@ -424,7 +425,7 @@ class _BookSheetState extends State<_BookSheet> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     if (b.finished)
                       Text('Bitirdin · ${longDate(DateTime.parse(b.finishedOn!))}',
-                          style: const TextStyle(color: Color(0xFF059669), fontWeight: FontWeight.w700)),
+                          style: const TextStyle(color: kGood, fontWeight: FontWeight.w700)),
                     TextButton.icon(
                       onPressed: _pickCover,
                       icon: const Icon(Icons.photo_library_outlined),

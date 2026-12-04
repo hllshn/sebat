@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/clock.dart';
 import '../core/format.dart';
+import '../core/theme.dart';
 import '../program/models.dart';
 import 'dessert.dart';
 import 'kitchen.dart';
@@ -187,13 +188,12 @@ class _KitchenScreenState extends State<KitchenScreen> {
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(
-                        _have.isNotEmpty
+                    child: EmptyState(
+                        text: _have.isNotEmpty
                             ? 'Bu malzemelerle en fazla 2 eksikle yapılabilecek tarif yok. Birkaç malzeme daha seç.'
                             : _tried && _search.text.trim().isEmpty
                                 ? 'Henüz puan verdiğin tarif yok. Bir tarifi dene, sayfasından yıldız ver.'
-                                : '"${_search.text.trim()}" için tarif bulunamadı.',
-                        textAlign: TextAlign.center),
+                                : '"${_search.text.trim()}" için tarif bulunamadı.'),
                   ),
                 ),
               ),

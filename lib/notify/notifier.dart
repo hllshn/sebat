@@ -1,9 +1,8 @@
-import 'dart:ui' show Color;
-
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../core/clock.dart';
+import '../core/theme.dart' show kEmerald;
 
 class PlannedNotification {
   const PlannedNotification(this.id, this.at, this.title, this.body);
@@ -43,7 +42,7 @@ class Notifier {
       importance: Importance.high,
       priority: Priority.high,
       icon: 'ic_stat_sebat',
-      color: Color(0xFF065F46),
+      color: kEmerald,
     ),
   );
 

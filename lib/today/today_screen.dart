@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../books/book_store.dart';
@@ -74,6 +75,7 @@ class _TodayScreenState extends State<TodayScreen> {
     await widget.done.toggle(_day, item.id);
     final done = widget.done.doneOn(_day);
     final nowDone = done.contains(item.id);
+    nowDone ? HapticFeedback.lightImpact() : HapticFeedback.selectionClick();
     final perfect = items.every((i) => done.contains(i.id));
     final newPerfect = await _score.markPerfect(_day, perfect);
     final fresh = _badges().where((b) => b.earned && !before.contains(b.title)).toList();
@@ -110,6 +112,18 @@ class _TodayScreenState extends State<TodayScreen> {
     await saveWidgetPlan(widget.prefs, widget.repo);
     setState(() {});
   }
+
+  /// Sağa/sola kaydırınca gün değişir; liste kısa bir solma ile yenilenir.
+  Widget _daySwitcher(Widget list) => GestureDetector(
+        onHorizontalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          if (v.abs() > 300) _shift(v < 0 ? 1 : -1);
+        },
+        child: AnimatedSwitcher(
+          duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 220),
+          child: KeyedSubtree(key: ValueKey(dateKey(_day)), child: list),
+        ),
+      );
 
   void _shift(int days) => setState(() => _day = DateTime(_day.year, _day.month, _day.day + days));
 
@@ -161,13 +175,9 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
           ),
           Expanded(
-            child: ListView(
+            child: _daySwitcher(ListView(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-                  child: WeightHero(store: widget.weights),
-                ),
                 if (isToday)
                   _NextCard(
                     items: items,
@@ -188,6 +198,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     icon: const Icon(Icons.today),
                     label: const Text('Bugüne dön'),
                   ),
+                WeightSummary(store: widget.weights),
                 _RamadanChip(start: ramadanStart, day: _day, onPick: _pickRamadan),
                 ScoreCard(score: _score, day: _day, weights: widget.weights, books: widget.books),
                 Padding(
@@ -215,7 +226,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     onMeal: items[i].meal == null ? null : () => widget.onOpenMeal(items[i].meal!),
                   ),
               ],
-            ),
+            )),
           ),
         ],
       ),
@@ -267,15 +278,13 @@ class _NextCardState extends State<_NextCard> {
       ('İkindi', t.ikindi), ('Akşam', t.aksam), ('Yatsı', t.yatsi),
     ];
     final prayer = prayers.firstWhere((e) => e.$2.isAfter(now), orElse: () => ('İmsak', widget.tomorrow.imsak));
-    const fg = Color(0xFF1F2937);
+    // Koyu temada parlak sarı yerine koyu kehribar zemin + açık yazı.
+    final dark = theme.brightness == Brightness.dark;
+    final fg = dark ? const Color(0xFFFEF3C7) : kInk;
 
-    return Container(
+    return HeroCard(
       margin: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(colors: [Color(0xFFFDE68A), Color(0xFFFBBF24)]),
-      ),
+      colors: dark ? const [Color(0xFF78350F), Color(0xFF4A3205)] : const [Color(0xFFFDE68A), kAmber],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -305,9 +314,9 @@ class _NextCardState extends State<_NextCard> {
               ),
             ),
           ],
-          const Divider(color: Color(0x331F2937)),
+          Divider(color: fg.withValues(alpha: 0.2)),
           Row(children: [
-            const Icon(Icons.mosque_outlined, color: fg, size: 20),
+            Icon(Icons.mosque_outlined, color: fg, size: 20),
             const SizedBox(width: 8),
             Expanded(
               child: Text('${prayer.$1} ${hm(prayer.$2)}',
@@ -367,9 +376,9 @@ class _ItemRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final sub = item.duration == null ? null : 'bitiş ${hm(item.end)} · ${minutesText(item.duration!.inMinutes)}';
-    return Opacity(
-      opacity: past && !current ? 0.6 : 1,
-      child: Material(
+    // Geçmiş maddeler saydamlıkla değil ikincil renkle sönükleşir; kontrast korunur.
+    final dim = past && !current ? theme.colorScheme.onSurfaceVariant : null;
+    return Material(
         color: current ? amberSurface(context) : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
@@ -381,14 +390,24 @@ class _ItemRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [
+                  Container(
+                    width: 4,
+                    height: 32,
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      color: current ? kGold : Colors.transparent,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
                   SizedBox(
-                    width: 56,
+                    width: 52,
                     child: Text(hm(item.start),
                         style: theme.textTheme.titleMedium?.copyWith(
+                            color: dim,
                             fontFeatures: const [FontFeature.tabularFigures()],
                             fontWeight: current ? FontWeight.w700 : FontWeight.w500)),
                   ),
-                  Icon(_icon(item.kind), size: 22, color: theme.colorScheme.primary),
+                  Icon(_icon(item.kind), size: 22, color: dim ?? theme.colorScheme.primary),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -396,6 +415,7 @@ class _ItemRow extends StatelessWidget {
                       children: [
                         Text(item.title,
                             style: theme.textTheme.bodyLarge?.copyWith(
+                                color: dim,
                                 fontWeight: current ? FontWeight.w700 : FontWeight.w400,
                                 decoration: done ? TextDecoration.lineThrough : null)),
                         if (sub != null)
@@ -405,15 +425,19 @@ class _ItemRow extends StatelessWidget {
                   ),
                   if (onMeal != null)
                     IconButton(tooltip: 'Tarifler', icon: const Icon(Icons.restaurant_menu), onPressed: onMeal),
-                  Icon(done ? Icons.check_circle : Icons.radio_button_unchecked,
-                      color: done ? theme.colorScheme.primary : theme.colorScheme.outline,
-                      semanticLabel: done ? 'Yapıldı' : 'Yapılmadı'),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                    child: Icon(done ? Icons.check_circle : Icons.radio_button_unchecked,
+                        key: ValueKey(done),
+                        color: done ? theme.colorScheme.primary : theme.colorScheme.outline,
+                        semanticLabel: done ? 'Yapıldı' : 'Yapılmadı'),
+                  ),
                 ],
               ),
             ),
           ),
         ),
-      ),
     );
   }
 

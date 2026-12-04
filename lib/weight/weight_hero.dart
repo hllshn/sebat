@@ -22,7 +22,7 @@ Future<void> showWeightEntry(BuildContext context, WeightStore store, {DateTime?
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
-        icon: const Icon(Icons.warning_amber_rounded, size: 40, color: Color(0xFFDC2626)),
+        icon: const Icon(Icons.warning_amber_rounded, size: 40, color: kBad),
         title: Text('Kilo aldın: +${kgText(diff)} kg'),
         content: const Text('Önceki tartıdan fazla. Bugün tuzu, suyu ve öğün dışı atıştırmayı gözden geçir; '
             'tek günlük dalgalanma olabilir, 7 günlük ortalamaya bak.'),
@@ -59,17 +59,8 @@ class WeightHero extends StatelessWidget {
     const onHero = Colors.white;
     final dim = Colors.white.withValues(alpha: 0.8);
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF065F46), Color(0xFF047857), Color(0xFF0F766E)],
-        ),
-        boxShadow: [BoxShadow(color: kEmerald.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8))],
-      ),
+    return HeroCard(
+      colors: const [kEmerald, Color(0xFF047857), Color(0xFF0F766E)],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -80,7 +71,7 @@ class WeightHero extends StatelessWidget {
               _Pill(
                 icon: Icons.local_fire_department,
                 text: '$streak gün seri',
-                color: const Color(0xFFF59E0B),
+                color: kGold,
               ),
           ]),
           Semantics(
@@ -90,7 +81,8 @@ class WeightHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(kgText(kg),
+                CountText(kg,
+                    format: kgText,
                     style: theme.textTheme.displayLarge
                         ?.copyWith(fontSize: 68, fontWeight: FontWeight.w800, color: onHero, height: 1.1)),
                 const SizedBox(width: 6),
@@ -100,7 +92,7 @@ class WeightHero extends StatelessWidget {
                   _Pill(
                     icon: lastDiff > 0 ? Icons.trending_up : Icons.trending_down,
                     text: '${lastDiff > 0 ? '+' : '−'}${kgText(lastDiff.abs())}',
-                    color: lastDiff > 0 ? const Color(0xFFDC2626) : const Color(0xFF10B981),
+                    color: lastDiff > 0 ? kBad : const Color(0xFF10B981),
                   ),
               ],
             ),
@@ -120,7 +112,7 @@ class WeightHero extends StatelessWidget {
               value: progress,
               minHeight: 10,
               backgroundColor: Colors.white24,
-              color: const Color(0xFFFBBF24),
+              color: kAmber,
             ),
           ),
           const SizedBox(height: 6),
@@ -132,7 +124,7 @@ class WeightHero extends StatelessWidget {
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: const Color(0x33DC2626), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: kBad.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
               child: Row(children: [
                 const Icon(Icons.warning_amber_rounded, color: Color(0xFFFECACA)),
                 const SizedBox(width: 8),
@@ -149,8 +141,8 @@ class WeightHero extends StatelessWidget {
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
-                backgroundColor: enteredToday ? Colors.white24 : const Color(0xFFFBBF24),
-                foregroundColor: enteredToday ? onHero : const Color(0xFF1F2937),
+                backgroundColor: enteredToday ? Colors.white24 : kAmber,
+                foregroundColor: enteredToday ? onHero : kInk,
               ),
               onPressed: () => showWeightEntry(context, store),
               icon: Icon(enteredToday ? Icons.check_circle : Icons.monitor_weight),
@@ -168,6 +160,59 @@ class WeightHero extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Bugün ekranındaki tek satırlık kilo özeti; büyük kart Kilo sekmesinde.
+class WeightSummary extends StatelessWidget {
+  const WeightSummary({super.key, required this.store});
+  final WeightStore store;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: store,
+        builder: (context, _) {
+          final theme = Theme.of(context);
+          final last = store.entries().lastOrNull;
+          final kg = last?.value ?? startKg;
+          final enteredToday = last?.key == dateKey(todayTr());
+          final lost = startKg - kg;
+          return Card(
+            elevation: 0,
+            margin: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+            color: theme.colorScheme.secondaryContainer,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => showWeightEntry(context, store),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+                child: Row(children: [
+                  Icon(Icons.monitor_weight_outlined, color: theme.colorScheme.onSecondaryContainer),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      CountText(kg,
+                          format: (v) => '${kgText(v)} kg',
+                          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(lost == 0 ? 'Başlangıç kilon' : 'Başlangıçtan ${lost > 0 ? '−' : '+'}${kgText(lost.abs())} kg',
+                          style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+                    ]),
+                  ),
+                  enteredToday
+                      ? Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Icon(Icons.check_circle, color: theme.colorScheme.primary, semanticLabel: 'Bugün tartıldın'),
+                        )
+                      : FilledButton(
+                          style: FilledButton.styleFrom(backgroundColor: kAmber, foregroundColor: kInk),
+                          onPressed: () => showWeightEntry(context, store),
+                          child: const Text('Tartıl'),
+                        ),
+                ]),
+              ),
+            ),
+          );
+        },
+      );
 }
 
 class _Pill extends StatelessWidget {

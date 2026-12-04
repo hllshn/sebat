@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';
+import '../core/theme.dart';
 
-const _good = Color(0xFF059669), _bad = Color(0xFFDC2626);
+const _good = kGood, _bad = kBad;
 
 /// Soldan sağa eskiden yeniye. Kayıtlar çizgiyle birleşir; iyi yöne giden parça yeşil, kötü yöne giden kırmızı.
 /// Kesikli çizgi referans (kiloda başlangıç, sınavda hedef); son değer noktanın üstünde yazar.
@@ -102,7 +103,7 @@ class _Painter extends CustomPainter {
 
   void _text(Canvas canvas, String s, Offset at, double width, TextAlign align, Color color, {bool bold = false}) {
     final tp = TextPainter(
-      text: TextSpan(text: s, style: TextStyle(color: color, fontSize: 12, fontWeight: bold ? FontWeight.w800 : null)),
+      text: TextSpan(text: s, style: TextStyle(fontFamily: 'Nunito', color: color, fontSize: 12, fontWeight: bold ? FontWeight.w800 : null)),
       textDirection: TextDirection.ltr,
       textAlign: align,
     )..layout(minWidth: width, maxWidth: width);

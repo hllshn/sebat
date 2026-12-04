@@ -17,38 +17,27 @@
 
 ### Color Palette
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#D97706` | `--color-primary` |
-| On Primary | `#000000` | `--color-on-primary` |
-| Secondary | `#F59E0B` | `--color-secondary` |
-| On Secondary | `#0F172A` | `--color-on-secondary` |
-| Accent/CTA | `#059669` | `--color-accent` |
-| On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#FFFBEB` | `--color-background` |
-| Foreground | `#0F172A` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#0F172A` | `--color-card-foreground` |
-| Muted | `#FCF6F0` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#FAEEE1` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#D97706` | `--color-ring` |
+> Kaynak: `lib/core/theme.dart` (marka sayfası: zümrüt zemin, krem yıldız, kehribar baklava). Kod ile bu tablo aynı kalmalı.
 
-**Color Notes:** Streak amber + habit green
+| Role | Hex | Dart sabiti |
+|------|-----|-------------|
+| Primary / marka | `#065F46` | `kEmerald` (ColorScheme seed) |
+| Altın aksan (rozet, seviye, seçili sekme) | `#F59E0B` | `kGold` |
+| Kehribar (CTA, ilerleme çubuğu) | `#FBBF24` | `kAmber` |
+| Kehribar üstü yazı | `#1F2937` | `kInk` |
+| İyi (kilo verdi, net arttı) | `#059669` | `kGood` |
+| Kötü (kilo aldı, uyarı) | `#DC2626` | `kBad` |
+| Seri (ateş) | `#EA580C` | `kStreak` |
+| Şu anki madde zemini | `#FEF3C7` / koyu `#4A3205` | `amberSurface()` |
+
+Yüzey, metin ve kenar renkleri `ColorScheme.fromSeed(kEmerald)` rollerinden gelir; ekranlarda ham hex yazılmaz.
+Hero kartları (`HeroCard`): kilo zümrüt, sınav indigo, "sıradaki" kehribar (koyu temada koyu kehribar).
 
 ### Typography
 
-- **Heading Font:** Varela Round
-- **Body Font:** Nunito Sans
-- **Mood:** soft, rounded, friendly, approachable, warm, gentle
-- **Google Fonts:** [Varela Round + Nunito Sans](https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700&family=Varela+Round&display=swap)
-
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700&family=Varela+Round&display=swap');
-```
+- **Font:** Nunito (değişken, `assets/fonts/Nunito.ttf`, OFL), başlık ve gövde aynı aile
+- **Mood:** yumuşak, yuvarlak, sıcak; Türkçe karakterler tam
+- Sayılar: `FontFeature.tabularFigures()`; değişen sayılar `CountText` ile sayarak güncellenir
 
 ### Spacing Variables
 

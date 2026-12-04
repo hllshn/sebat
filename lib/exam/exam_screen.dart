@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/clock.dart';
 import '../core/format.dart';
+import '../core/theme.dart';
 import '../weight/weight_chart.dart';
 import 'exam_store.dart';
 
@@ -65,11 +66,7 @@ class _ExamScreenState extends State<ExamScreen> {
           const SizedBox(height: 24),
           Text('Denemeler · ${list.length}', style: theme.textTheme.titleMedium),
           if (list.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text('Henüz deneme yok. İlk denemenin netlerini gir!',
-                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-            )
+            const EmptyState(text: 'Henüz deneme yok. İlk denemenin netlerini yukarıdan gir.')
           else
             Text('Silmek için kaydı sola kaydır.',
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -169,16 +166,8 @@ class _Hero extends StatelessWidget {
     final dim = Colors.white.withValues(alpha: 0.8);
     final net = last?.total;
     final left = target == null || net == null ? null : target! - net;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF312E81), Color(0xFF4338CA), Color(0xFF6D28D9)],
-        ),
-      ),
+    return HeroCard(
+      colors: const [Color(0xFF312E81), Color(0xFF4338CA), Color(0xFF6D28D9)],
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Text(net == null ? 'Son deneme' : 'Son deneme · ${fullDate(DateTime.parse(last!.date)).split(', ').last}',
@@ -188,7 +177,11 @@ class _Hero extends StatelessWidget {
             Text('En iyi ${numText(best!)}', style: const TextStyle(color: Color(0xFFFDE68A), fontWeight: FontWeight.w700)),
         ]),
         Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-          Text(net == null ? '—' : numText(net),
+          if (net == null)
+            Text('–', style: theme.textTheme.displayLarge?.copyWith(fontSize: 64, fontWeight: FontWeight.w800, color: on, height: 1.1))
+          else
+            CountText(net,
+              format: numText,
               style: theme.textTheme.displayLarge?.copyWith(fontSize: 64, fontWeight: FontWeight.w800, color: on, height: 1.1)),
           const SizedBox(width: 6),
           Text('net', style: theme.textTheme.headlineSmall?.copyWith(color: dim)),
@@ -207,7 +200,7 @@ class _Hero extends StatelessWidget {
               value: ((net ?? 0) / target!).clamp(0.0, 1.0),
               minHeight: 10,
               backgroundColor: Colors.white24,
-              color: const Color(0xFFFBBF24),
+              color: kAmber,
             ),
           ),
           const SizedBox(height: 6),
@@ -245,7 +238,7 @@ class _AttemptRow extends StatelessWidget {
     final diff = prev == null ? null : attempt.total - prev!.total;
     final color = diff == null || diff == 0
         ? theme.colorScheme.onSurfaceVariant
-        : (diff > 0 ? const Color(0xFF059669) : const Color(0xFFDC2626));
+        : (diff > 0 ? kGood : kBad);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(fullDate(DateTime.parse(attempt.date))),

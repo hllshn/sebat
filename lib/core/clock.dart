@@ -8,6 +8,12 @@ tz.Location get trLocation => tz.getLocation('Europe/Istanbul');
 
 tz.TZDateTime nowTr() => tz.TZDateTime.now(trLocation);
 
+/// Bugünün başı (saat 00:00), Türkiye saatiyle.
+DateTime todayTr() {
+  final n = nowTr();
+  return DateTime(n.year, n.month, n.day);
+}
+
 tz.TZDateTime trAt(DateTime day, int hour, int minute) =>
     tz.TZDateTime(trLocation, day.year, day.month, day.day, hour, minute);
 

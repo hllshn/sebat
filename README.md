@@ -8,10 +8,10 @@
 
 *Sebat: bir yolda sağlam durmak, vazgeçmemek.*
 
-![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-0.3.0-065F46?style=flat-square)
+![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-1.0.0-065F46?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-uygulama-F59E0B?style=flat-square&logo=android&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-Dart-065F46?style=flat-square&logo=flutter&logoColor=white)
-![Testler](https://img.shields.io/badge/test-59%20ge%C3%A7iyor-059669?style=flat-square)
+![Testler](https://img.shields.io/badge/test-65%20ge%C3%A7iyor-059669?style=flat-square)
 
 </div>
 
@@ -26,13 +26,15 @@
 
 ### Ne yapar?
 
-⚖️ **Kilo hep önde.** Her ekranın başında büyük kilo kartı var: hedefe ilerleme, üst üste tartılan gün serisi, son tartıdaki fark. Kilo 10 gram hassasiyetle gün gün kaydedilir. Bir önceki tartıdan fazlaysa uygulama uyarır.
+⚖️ **Kilo hep önde.** Her ekranın başında büyük kilo kartı var: hedefe ilerleme, üst üste tartılan gün serisi, son tartıdaki fark. Kilo 10 gram hassasiyetle gün gün kaydedilir; geçmiş tartılar da tarihiyle eklenir. Bir önceki tartıdan fazlaysa uygulama uyarır.
 
 🕰️ **Vakitlere göre akan program.** Gün, Diyanet'in Kayseri namaz vakitlerine göre kurulur: namaz, Kuran, okuma, iş, kaylule, spor, ALES, aile vakti. Uygulamayı açınca şu anki iş, sıradaki iş ve saniye saniye geri sayım görünür.
 
 🌙 **Oruç ve Ramazan.** Pazartesi-Perşembe orucu, sahur ve iftar. Ramazan başlangıcı uygulamadan seçilir, program o günden itibaren teravihli Ramazan düzenine ve bayrama geçer.
 
-📚 **Kitaplık.** Risale-i Nur külliyatı ve diğer kitaplar ayrı raflarda. Kaldığın sayfa, kapak fotoğrafı, "bitti" işareti ve Bitirdiklerim rafı.
+🎯 **ALES ve YDS.** Hedef neti gir, her denemenin netlerini tarihiyle kaydet; hedefe kalan net, en iyi deneme ve gidişat grafiği görünür.
+
+📚 **Kitaplık.** Risale-i Nur külliyatı ve diğer kitaplar ayrı raflarda. Kaldığın sayfa, kapak fotoğrafı, "bitti" işareti; Bitirdiklerim'de sayılar (toplam, bu yıl, Risale, sayfa) ve bitiş tarihleri.
 
 🏆 **Puan ve rozetler.** İşaretlenen her madde puan kazandırır. Seviyeler Mübtedi'den Kâmil'e kadar gider, 18 rozet var, mükemmel güne bonus verilir.
 
@@ -65,7 +67,7 @@ flutter build apk --release
 ## 🛠️ Geliştirme
 
 ```bash
-flutter test      # 59 test
+flutter test      # 65 test
 flutter analyze
 ```
 
@@ -75,6 +77,7 @@ flutter analyze
 | `lib/program` | Gün tipleri ve günlük şablonlar ([`docs/PROGRAM.md`](docs/PROGRAM.md)) |
 | `lib/prayer` | Diyanet vakitleri ve internetsiz hesap |
 | `lib/weight` | Kilo kartı, kayıt, grafik |
+| `lib/exam` | ALES ve YDS denemeleri |
 | `lib/books` | Kitaplık |
 | `lib/score` | Puan, seviye, rozetler |
 | `lib/kitchen` | Keto tarifler |

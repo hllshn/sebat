@@ -140,7 +140,7 @@ void main() {
     const evening = {SlotKind.risale, SlotKind.ales, SlotKind.oyun, SlotKind.spor};
     for (var d = DateTime(2027, 2, 8); !d.isAfter(DateTime(2027, 3, 9)); d = DateTime(d.year, d.month, d.day + 1)) {
       final type = dayTypeFor(d, null);
-      expect(type.isRamadan, isTrue, reason: dateKey(d));
+      expect(type.name, startsWith('ramazan'), reason: dateKey(d));
       final items = buildDay(d, calculateTimes(d), type);
       final iftar = byId(items, 'iftar');
       final ales = byId(items, 'ales');

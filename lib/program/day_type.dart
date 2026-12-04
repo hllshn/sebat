@@ -16,8 +16,6 @@ enum DayType {
 
   const DayType(this.label);
   final String label;
-
-  bool get isRamadan => this == ramazanNormal || this == ramazanSpor || this == ramazanPazar;
 }
 
 /// Ramazan 1448'in Diyanet takvimine göre ilk günü; kullanıcı uygulamadan değiştirebilir.

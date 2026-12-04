@@ -20,7 +20,7 @@ class DayBuilder {
         final c = a.value.start.compareTo(b.value.start);
         return c != 0 ? c : a.key.compareTo(b.key);
       });
-    return [for (final e in indexed) e.value];
+    return sequenced([for (final e in indexed) e.value]);
   }
 
   tz.TZDateTime c(int h, int m) => trAt(day, h, m);
@@ -36,6 +36,53 @@ class DayBuilder {
       meal: meal,
     ));
   }
+}
+
+/// Namaz ve öğün bloğun içinde kalırsa ne kadar yer kaplar.
+Duration _occupies(Item i) => switch (i.kind) {
+      SlotKind.namaz => const Duration(minutes: 15),
+      SlotKind.ogun => const Duration(minutes: 20),
+      _ => Duration.zero,
+    };
+
+/// Saat sabit bloklar (İş, Aile vakti, Oyun…) vakte göre kayan namaz ve öğünlerle çakışmasın:
+/// blok araya giren maddede kesilir, kalan süre "(devam)" olarak ondan sonra sürer.
+/// [items] başlangıca göre sıralı olmalı.
+List<Item> sequenced(List<Item> items) {
+  final out = <Item>[];
+  for (var k = 0; k < items.length; k++) {
+    final it = items[k];
+    if (it.duration == null) {
+      out.add(it);
+      continue;
+    }
+    final e = it.end;
+    var s = it.start;
+    var part = 0;
+    void piece(tz.TZDateTime from, tz.TZDateTime to) {
+      if (to.difference(from).inMinutes < 10) return;
+      out.add(Item(
+        id: part == 0 ? it.id : '${it.id}-$part',
+        title: part == 0 ? it.title : '${it.title} (devam)',
+        kind: it.kind,
+        start: from,
+        duration: to.difference(from),
+        meal: it.meal,
+      ));
+      part++;
+    }
+
+    for (final j in items.skip(k + 1)) {
+      if (!j.start.isBefore(e)) break;
+      if (j.start.isAfter(s)) piece(s, j.start);
+      final jEnd = j.duration == null ? j.start.add(_occupies(j)) : j.end;
+      if (jEnd.isAfter(s)) s = jEnd;
+      if (!s.isBefore(e)) break;
+    }
+    if (s.isBefore(e)) piece(s, e);
+  }
+  out.sort((a, b) => a.start.compareTo(b.start));
+  return out;
 }
 
 tz.TZDateTime _later(tz.TZDateTime a, tz.TZDateTime b) => a.isAfter(b) ? a : b;

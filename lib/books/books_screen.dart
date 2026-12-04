@@ -63,16 +63,23 @@ class BooksScreen extends StatelessWidget {
           header('Bitirdiklerim', '${finished.length}'),
           if (finished.isEmpty)
             Text('Bitirdiğin kitaplar burada birikecek.', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-          if (finished.isNotEmpty)
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 0.52,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              children: [for (final b in finished) _GridBook(book: b, onTap: () => _open(context, b))],
-            ),
+          if (finished.isNotEmpty) ...[
+            _FinishedStats(finished: finished),
+            const SizedBox(height: 12),
+            for (final (i, b) in finished.indexed)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                onTap: () => _open(context, b),
+                leading: SizedBox(width: 40, child: BookCover(book: b, width: 40)),
+                title: Text('${finished.length - i}. ${b.title}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text([
+                  b.risale ? 'Risale-i Nur' : b.author,
+                  if (b.total != null) '${b.total} sayfa',
+                ].where((e) => e.isNotEmpty).join(' · ')),
+                trailing: Text(fullDate(DateTime.parse(b.finishedOn!)).split(', ').last,
+                    style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+              ),
+          ],
         ],
       ),
     );
@@ -84,6 +91,39 @@ class BooksScreen extends StatelessWidget {
         showDragHandle: true,
         builder: (_) => _BookSheet(store: store, book: book, risale: risale),
       );
+}
+
+/// Bitirilen kitapların sayıları: toplam, bu yıl, Risale, diğer, sayfa.
+class _FinishedStats extends StatelessWidget {
+  const _FinishedStats({required this.finished});
+  final List<Book> finished;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final year = nowTr().year;
+    final pages = finished.fold<int>(0, (s, b) => s + (b.total ?? b.page));
+    Widget tile(String value, String label) => Expanded(
+          child: Column(children: [
+            Text(value, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: theme.colorScheme.onSecondaryContainer)),
+            Text(label, textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ]),
+        );
+    return Card(
+      elevation: 0,
+      color: theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        child: Row(children: [
+          tile('${finished.length}', 'toplam'),
+          tile('${finished.where((b) => b.finishedOn!.startsWith('$year')).length}', '$year yılında'),
+          tile('${finished.where((b) => b.risale).length}', 'Risale'),
+          tile('${finished.where((b) => !b.risale).length}', 'diğer'),
+          tile('$pages', 'sayfa'),
+        ]),
+      ),
+    );
+  }
 }
 
 /// Kullanıcı fotoğraf seçtiyse o, yoksa çizilmiş kapak.

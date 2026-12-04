@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 const kEmerald = Color(0xFF065F46);
-const kAmber = Color(0xFFF59E0B);
 
 ThemeData sebatTheme(Brightness b) {
   final scheme = ColorScheme.fromSeed(seedColor: kEmerald, brightness: b);

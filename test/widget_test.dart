@@ -18,6 +18,7 @@ void main() {
     expect(find.text('Kilo'), findsOneWidget);
     expect(find.text('Mutfak'), findsOneWidget);
     expect(find.text('Kitaplar'), findsOneWidget);
+    expect(find.text('Sınav'), findsOneWidget);
     expect(find.text('Sıradaki'), findsNothing); // başka gün açıldı
     await tester.scrollUntilVisible(find.text('Uyanış, sabah namazı'), 200,
         scrollable: find.descendant(of: find.byType(TodayScreen), matching: find.byType(Scrollable)).first);
@@ -161,6 +162,60 @@ void main() {
     await tester.enterText(find.byKey(const Key('recipeSearch')), 'pizza');
     await tester.pumpAndSettle();
     expect(find.text('"pizza" için tarif bulunamadı.'), findsOneWidget);
+  });
+
+  testWidgets('sınav: ALES hedef net, tarihli deneme, hedefe kalan', (tester) async {
+    initClock();
+    SharedPreferences.setMockInitialValues({'setupDone': true, 'diyanetSyncedOn': dateKey(nowTr())});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(SebatApp(prefs: prefs));
+    await tester.tap(find.text('Sınav'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setTarget')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('targetField')), '80');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ilk denemeni gir'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('addAttempt')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('net0')), '35,25');
+    await tester.enterText(find.byKey(const Key('net1')), '60');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pump();
+    expect(find.textContaining('0 ile 50'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('net1')), '30,5');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('65.75'), findsOneWidget);
+    expect(find.text('Hedef 80 net · 14.25 net kaldı'), findsOneWidget);
+    expect(prefs.getString('exam:ales'), contains('"date":"${dateKey(nowTr())}"'));
+    await tester.tap(find.text('YDS'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Henüz deneme yok'), findsOneWidget);
+  });
+
+  testWidgets('eski tartıya dokununca düzenlenir', (tester) async {
+    initClock();
+    SharedPreferences.setMockInitialValues({
+      'setupDone': true,
+      'diyanetSyncedOn': dateKey(nowTr()),
+      'weights': '{"2026-11-20": 105.2}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(SebatApp(prefs: prefs));
+    await tester.tap(find.text('Kilo'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('105.2 kg'), 300,
+        scrollable: find.descendant(of: find.byType(WeightScreen), matching: find.byType(Scrollable)).first);
+    await tester.tap(find.text('105.2 kg'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tartıyı düzenle'), findsOneWidget);
+    expect(find.text('105,2'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('kgField')), '105,05');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(prefs.getString('weights'), '{"2026-11-20":105.05}');
   });
 }
 

@@ -6,6 +6,12 @@ String hm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toStri
 /// "Cuma, 4 Aralık"
 String longDate(DateTime d) => '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
 
+/// "Cuma, 4 Aralık 2026"
+String fullDate(DateTime d) => '${longDate(d)} ${d.year}';
+
+/// 104.80 → "104.8", 30.00 → "30"
+String numText(double v) => v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
+
 /// "4 Ara" gibi kısa tarih (grafik ekseni için).
 String shortDate(DateTime d) => '${d.day} ${_months[d.month - 1].substring(0, 3)}';
 

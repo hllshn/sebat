@@ -1,24 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../core/clock.dart';
+import '../core/format.dart';
 import '../core/theme.dart';
 import 'weight_store.dart';
 
-DateTime _todayTr() {
-  final n = nowTr();
-  return DateTime(n.year, n.month, n.day);
-}
-
-/// Bugünün kilosunu sorar, kaydedince önceki tartıyla karşılaştırıp uyarır ya da kutlar.
-Future<void> showWeightEntry(BuildContext context, WeightStore store) async {
-  final day = _todayTr();
-  final kg = await showModalBottomSheet<double>(
+/// Kiloyu sorar (varsayılan bugün, geçmiş bir gün de seçilebilir); kaydedince o günden
+/// önceki tartıyla karşılaştırıp uyarır ya da kutlar.
+/// [edit] verilirse o günün kaydı düzenlenir.
+Future<void> showWeightEntry(BuildContext context, WeightStore store, {DateTime? edit}) async {
+  final saved = await showModalBottomSheet<(DateTime, double)>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _EntrySheet(store: store, day: day),
+    builder: (_) => _EntrySheet(store: store, day: todayTr(), initial: edit),
   );
-  if (kg == null || !context.mounted) return;
+  if (saved == null || !context.mounted) return;
+  final (day, kg) = saved;
   final diff = kg - store.previousBefore(day);
   if (diff > 0) {
     await showDialog<void>(
@@ -48,7 +46,7 @@ class WeightHero extends StatelessWidget {
 
   Widget _build(BuildContext context, Widget? _) {
     final theme = Theme.of(context);
-    final today = _todayTr();
+    final today = todayTr();
     final entries = store.entries();
     final kg = entries.isEmpty ? startKg : entries.last.value;
     final last = entries.isEmpty ? null : entries.last;
@@ -191,17 +189,34 @@ class _Pill extends StatelessWidget {
 }
 
 class _EntrySheet extends StatefulWidget {
-  const _EntrySheet({required this.store, required this.day});
+  const _EntrySheet({required this.store, required this.day, this.initial});
+
   final WeightStore store;
   final DateTime day;
+  final DateTime? initial;
 
   @override
   State<_EntrySheet> createState() => _EntrySheetState();
 }
 
 class _EntrySheetState extends State<_EntrySheet> {
-  final _ctrl = TextEditingController();
+  late DateTime _day = widget.initial ?? widget.day;
+  late final _ctrl = TextEditingController(
+      text: widget.initial == null ? '' : kgText(widget.store.all()[dateKey(widget.initial!)] ?? 0).replaceAll('.', ','));
   String? _error;
+
+  bool get _isToday => dateKey(_day) == dateKey(widget.day);
+
+  Future<void> _pickDay() async {
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _day,
+      firstDate: DateTime(2020),
+      lastDate: widget.day,
+      helpText: 'Tartı tarihi',
+    );
+    if (d != null) setState(() => _day = d);
+  }
 
   @override
   void dispose() {
@@ -215,8 +230,11 @@ class _EntrySheetState extends State<_EntrySheet> {
       setState(() => _error = '30 ile 300 arasında bir kilo yazın, ör. 104,85');
       return;
     }
-    await widget.store.put(widget.day, kg);
-    if (mounted) Navigator.pop(context, kg);
+    final old = widget.initial;
+    // Düzenlerken tarih değiştiyse kayıt yeni güne taşınır.
+    if (old != null && dateKey(old) != dateKey(_day)) await widget.store.remove(dateKey(old));
+    await widget.store.put(_day, kg);
+    if (mounted) Navigator.pop(context, (_day, kg));
   }
 
   @override
@@ -226,10 +244,24 @@ class _EntrySheetState extends State<_EntrySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Bugünkü kilo', style: Theme.of(context).textTheme.titleLarge),
+            Text(widget.initial != null ? 'Tartıyı düzenle' : _isToday ? 'Bugünkü kilo' : 'Geçmiş tartı', style: Theme.of(context).textTheme.titleLarge),
             Text('10:00–11:00 arası, aç karnına, aynı tartıyla.',
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ActionChip(
+                key: const Key('weighDay'),
+                avatar: const Icon(Icons.event, size: 18),
+                label: Text(fullDate(_day)),
+                tooltip: 'Tartı tarihini değiştir',
+                onPressed: _pickDay,
+              ),
+            ),
+            if (widget.store.all()[dateKey(_day)] case final old?)
+              Text('Bu günün kaydı ${kgText(old)} kg; kaydedersen değişir.',
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 12),
             TextField(
               key: const Key('kgField'),
               controller: _ctrl,

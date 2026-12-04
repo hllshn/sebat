@@ -54,6 +54,12 @@ class WeightStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> remove(String key) async {
+    final m = all()..remove(key);
+    await _prefs.setString('weights', jsonEncode(m));
+    notifyListeners();
+  }
+
   /// Tarihe göre artan sıralı kayıtlar.
   List<MapEntry<String, double>> entries() => all().entries.toList()..sort((a, b) => a.key.compareTo(b.key));
 

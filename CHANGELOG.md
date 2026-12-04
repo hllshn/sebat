@@ -4,6 +4,17 @@ Sürümler [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar.
 `pubspec.yaml` içindeki `version: X.Y.Z+N` ile git tag'i `vX.Y.Z` her zaman aynı olmalı
 (`+N` = Android versionCode, her yayında 1 artar).
 
+## [1.0.0] - 2026-12-04
+### Eklendi
+- **Sınav sekmesi (ALES, YDS):** Hedef net girilir; deneme netleri tarihleriyle kaydedilir (ALES sayısal + sözel, YDS tek net ve yaklaşık puan). Son net, en iyi net, hedefe kalan net, ilerleme çubuğu, gidişat grafiği; kaydırarak silme.
+- **Geçmiş tartı:** Kilo girerken tarih seçilebilir, eski tartılar tarihleriyle eklenir. Tüm tartılar listesi yıl dahil tam tarihle; dokununca düzenleme (kilo ya da tarih), kaydırarak silme.
+- **Bitirdiklerim istatistikleri:** Toplam, bu yıl, Risale, diğer ve sayfa sayısı; bitirilen kitaplar sıra numarası ve bitiş tarihiyle.
+### Değişti
+- **Kilo grafiği daha anlaşılır:** Tartılar tek çizgiyle birleşir; kilo verdiğin parça yeşil, aldığın parça kırmızı. Kesikli çizgi başlangıç kilon, son kilo noktanın üstünde yazar, eksende birim var. 30 gün, 90 gün ve Tümü seçenekleri; boş günler grafiği sağa sıkıştırmaz. Sınav grafiği aynı çizimi kullanır (kesikli çizgi hedef, yukarı çıkmak iyi).
+- Kod sadeleştirildi: kullanılmayan sabit ve getter silindi, "bugün" hesabı tek yerde, sayı biçimi tek fonksiyon, deneme listesi kayıtta sıralı tutulur.
+### Düzeltildi
+- **Program süreleri artık çakışmıyor:** Saati sabit bloklar (İş, Aile vakti, Oyun, Dr. Forte…) vakte göre kayan namaz ve öğünle kesişince blok orada bölünür, kalanı "(devam)" olarak namazdan 15 dk / öğünden 20 dk sonra sürer. Bir yıllık testte hiçbir madde süreli bir maddenin içine düşmüyor. Maddelerde bitiş saati yazar.
+
 ## [0.3.0] - 2026-12-04
 ### Eklendi
 - **Kitaplar sekmesi:** Risale-i Nur külliyatı (17 eser, çizilmiş kapaklarla) ve Satranç (Stefan Zweig) hazır; kaldığın sayfa, toplam sayfa, kapak fotoğrafı, "bitti" işareti ve Bitirdiklerim rafı.

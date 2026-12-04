@@ -280,7 +280,7 @@ class _NextCardState extends State<_NextCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (cur != null)
-            Text('Şimdi: ${widget.items[cur].title}',
+            Text('Şimdi: ${widget.items[cur].title}${widget.items[cur].duration == null ? '' : ' · bitiş ${hm(widget.items[cur].end)}'}',
                 style: theme.textTheme.bodyLarge?.copyWith(color: fg, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text(nextIdx < 0 ? 'Yarın ilk' : 'Sıradaki',
@@ -366,7 +366,7 @@ class _ItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final sub = item.duration == null ? null : minutesText(item.duration!.inMinutes);
+    final sub = item.duration == null ? null : 'bitiş ${hm(item.end)} · ${minutesText(item.duration!.inMinutes)}';
     return Opacity(
       opacity: past && !current ? 0.6 : 1,
       child: Material(

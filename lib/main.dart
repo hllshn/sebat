@@ -5,6 +5,8 @@ import 'core/clock.dart';
 import 'notify/notifier.dart';
 import 'setup/setup_screen.dart';
 import 'core/theme.dart';
+import 'exam/exam_screen.dart';
+import 'exam/exam_store.dart';
 import 'books/book_store.dart';
 import 'books/books_screen.dart';
 import 'kitchen/dessert.dart';
@@ -77,6 +79,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   late final done = DoneStore(widget.prefs);
   late final weights = WeightStore(widget.prefs);
   late final books = BookStore(widget.prefs);
+  late final exams = ExamStore(widget.prefs);
   late final ratings = RecipeRatings(widget.prefs);
   late final dessert = DessertAllowance(widget.prefs);
   final _meal = ValueNotifier<Meal?>(null);
@@ -85,7 +88,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   void _openMeal(Meal meal) {
     _meal.value = meal;
-    setState(() => _tab = 3);
+    setState(() => _tab = 4);
   }
 
   @override
@@ -128,6 +131,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       TodayScreen(
           prefs: widget.prefs, repo: repo, done: done, weights: weights, books: books, onOpenMeal: _openMeal, initialDay: widget.day),
       WeightScreen(store: weights),
+      ExamScreen(store: exams),
       BooksScreen(store: books),
       KitchenScreen(meal: _meal, ratings: ratings, dessert: dessert),
     ];
@@ -155,6 +159,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: 'Bugün'),
           NavigationDestination(icon: Icon(Icons.monitor_weight_outlined), selectedIcon: Icon(Icons.monitor_weight), label: 'Kilo'),
+          NavigationDestination(icon: Icon(Icons.school_outlined), selectedIcon: Icon(Icons.school), label: 'Sınav'),
           NavigationDestination(icon: Icon(Icons.auto_stories_outlined), selectedIcon: Icon(Icons.auto_stories), label: 'Kitaplar'),
           NavigationDestination(icon: Icon(Icons.restaurant_menu_outlined), selectedIcon: Icon(Icons.restaurant_menu), label: 'Mutfak'),
         ],

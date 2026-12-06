@@ -15,8 +15,10 @@ import 'kitchen/ratings.dart';
 import 'prayer/prayer_repo.dart';
 import 'program/done_store.dart';
 import 'program/models.dart';
+import 'score/score.dart';
 import 'today/today_screen.dart';
 import 'weight/weight_screen.dart';
+import 'water/water.dart';
 import 'weight/weight_store.dart';
 import 'widget/widget_plan.dart';
 
@@ -82,13 +84,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   late final exams = ExamStore(widget.prefs);
   late final ratings = RecipeRatings(widget.prefs);
   late final dessert = DessertAllowance(widget.prefs);
+  late final water = WaterStore(widget.prefs);
+  late final score = Score(widget.prefs);
   final _meal = ValueNotifier<Meal?>(null);
   bool _notifOff = false;
   int _tab = 0;
 
   void _openMeal(Meal meal) {
     _meal.value = meal;
-    setState(() => _tab = 4);
+    setState(() => _tab = 5);
   }
 
   @override
@@ -129,8 +133,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final pages = [
       TodayScreen(
-          prefs: widget.prefs, repo: repo, done: done, weights: weights, books: books, onOpenMeal: _openMeal, initialDay: widget.day),
+          prefs: widget.prefs, repo: repo, done: done, weights: weights, books: books, water: water, onOpenMeal: _openMeal, initialDay: widget.day),
       WeightScreen(store: weights),
+      WaterScreen(store: water, weights: weights, score: score, books: books),
       ExamScreen(store: exams),
       BooksScreen(store: books),
       KitchenScreen(meal: _meal, ratings: ratings, dessert: dessert),
@@ -159,6 +164,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today), label: 'Bugün'),
           NavigationDestination(icon: Icon(Icons.monitor_weight_outlined), selectedIcon: Icon(Icons.monitor_weight), label: 'Kilo'),
+          NavigationDestination(icon: Icon(Icons.water_drop_outlined), selectedIcon: Icon(Icons.water_drop), label: 'Su'),
           NavigationDestination(icon: Icon(Icons.school_outlined), selectedIcon: Icon(Icons.school), label: 'Sınav'),
           NavigationDestination(icon: Icon(Icons.auto_stories_outlined), selectedIcon: Icon(Icons.auto_stories), label: 'Kitaplar'),
           NavigationDestination(icon: Icon(Icons.restaurant_menu_outlined), selectedIcon: Icon(Icons.restaurant_menu), label: 'Mutfak'),

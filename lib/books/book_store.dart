@@ -21,8 +21,10 @@ class Book {
     this.page = 0,
     this.total,
     this.finishedOn,
+    this.startedOn,
+    List<String>? pastFinishes,
     this.image,
-  });
+  }) : pastFinishes = pastFinishes ?? [];
 
   final String id;
   String title, author;
@@ -33,6 +35,12 @@ class Book {
   /// Bitirilme tarihi (yyyy-aa-gg); null ise bitmedi.
   String? finishedOn;
 
+  /// Okumaya başlama tarihi (yyyy-aa-gg); eski kayıtlarda null.
+  String? startedOn;
+
+  /// "Tekrar okumaya al" ile kapanan önceki bitirme tarihleri.
+  final List<String> pastFinishes;
+
   /// Kullanıcının seçtiği kapak fotoğrafının yolu; null ise çizilmiş kapak.
   String? image;
 
@@ -42,7 +50,8 @@ class Book {
 
   Map<String, dynamic> toJson() => {
         'id': id, 'title': title, 'author': author, 'risale': risale,
-        'page': page, 'total': total, 'finishedOn': finishedOn, 'image': image,
+        'page': page, 'total': total, 'finishedOn': finishedOn, 'startedOn': startedOn,
+        'pastFinishes': pastFinishes, 'image': image,
       };
 
   factory Book.fromJson(Map<String, dynamic> j) => Book(
@@ -53,6 +62,8 @@ class Book {
         page: j['page'] as int? ?? 0,
         total: j['total'] as int?,
         finishedOn: j['finishedOn'] as String?,
+        startedOn: j['startedOn'] as String?,
+        pastFinishes: (j['pastFinishes'] as List?)?.cast<String>().toList(),
         image: j['image'] as String?,
       );
 }

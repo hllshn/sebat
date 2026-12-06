@@ -5,13 +5,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   test('VKİ ve sınıfı', () {
     expect(bmi(105.5), closeTo(31.50, 0.01));
-    expect(bmiClass(31.5), 'Obez 1. derece');
-    expect(bmiClass(24.9), 'Normal');
-    expect(bmiClass(18.4), 'Zayıf');
-    expect(bmiClass(29.99), 'Fazla kilolu');
-    expect(bmiClass(37), 'Obez 2. derece');
-    expect(bmiClass(41), 'Obez 3. derece');
-    expect(normalMaxKg, closeTo(83.72, 0.01));
+    expect(bmiClass(105.5), 'Obez 1. derece');
+    expect(bmiClass(83.7), 'Normal'); // sınırın kendisi normal sayılır
+    expect(bmiClass(83.8), 'Fazla kilolu');
+    expect(bmiClass(60), 'Zayıf');
+    expect(bmiClass(100.4), 'Fazla kilolu');
+    expect(bmiClass(100.5), 'Obez 1. derece');
+    expect(bmiClass(125), 'Obez 2. derece');
+    expect(bmiClass(140), 'Obez 3. derece');
+    expect(normalMaxKg, 83.7);
+    expect(bmiText(100.3), '29.9'); // 29.95 yukarı yuvarlanıp Obez sınırını göstermesin
+    expect(bmiText(100.6), '30.0');
+    expect(nextBmiGoal(103.6), ('Fazla kilolu', 100.4));
+    expect(nextBmiGoal(100.4), ('Normal', 83.7));
+    expect(nextBmiGoal(83.7), isNull);
   });
 
   test('parseKg virgül ve nokta kabul eder, saçma değeri reddeder', () {

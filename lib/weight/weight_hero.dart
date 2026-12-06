@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/clock.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
+import '../score/score_card.dart';
 import 'weight_store.dart';
 
 /// Kiloyu sorar (varsayılan bugün, geçmiş bir gün de seçilebilir); kaydedince o günden
@@ -17,8 +19,20 @@ Future<void> showWeightEntry(BuildContext context, WeightStore store, {DateTime?
   );
   if (saved == null || !context.mounted) return;
   final (day, kg) = saved;
-  final diff = kg - store.previousBefore(day);
-  if (diff > 0) {
+  final prev = store.previousBefore(day);
+  final diff = kg - prev;
+  final isLatest = store.entries().last.key == dateKey(day);
+  if (isLatest && bmiRank(kg) < bmiRank(prev)) {
+    final next = nextBmiGoal(kg);
+    HapticFeedback.heavyImpact();
+    await showCelebration(
+      context,
+      Icons.stairs,
+      'Yeni sınıf: ${bmiClass(kg)}!',
+      'VKİ sınıfında bir basamak indin (−${kgText(-diff)} kg). '
+          '${next == null ? 'Normal kilodasın, hedefe ulaştın!' : 'Sıradaki: ${next.$1}, ${kgText(next.$2)} kg.'}',
+    );
+  } else if (diff > 0) {
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
@@ -120,6 +134,15 @@ class WeightHero extends StatelessWidget {
             'Hedefe %${(progress * 100).round()} · ${kgText(normalMaxKg)} kg\'a ${kgText((kg - normalMaxKg).clamp(0, 999))} kg kaldı',
             style: theme.textTheme.bodyMedium?.copyWith(color: dim),
           ),
+          Builder(builder: (_) {
+            final next = nextBmiGoal(kg);
+            return Text(
+              next == null
+                  ? 'VKİ sınıfın: Normal. Maşallah, hedeftesin!'
+                  : 'Şu an ${bmiClass(kg)} · ${next.$1} için ${kgText(next.$2)} kg\'a ${kgText(kg - next.$2)} kg kaldı',
+              style: theme.textTheme.bodyMedium?.copyWith(color: onHero, fontWeight: FontWeight.w700),
+            );
+          }),
           if (lastDiff != null && lastDiff > 0) ...[
             const SizedBox(height: 10),
             Container(

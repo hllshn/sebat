@@ -4,6 +4,17 @@ Sürümler [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar.
 `pubspec.yaml` içindeki `version: X.Y.Z+N` ile git tag'i `vX.Y.Z` her zaman aynı olmalı
 (`+N` = Android versionCode, her yayında 1 artar).
 
+## [Yayınlanmamış]
+### Eklendi
+- **Su sekmesi:** Günlük hedef son tartıdan otomatik hesaplanır (normal VKİ alt sınırı + fazlanın %40'ı, × 35 ml, keto için +500 ml; 200 ml bardak). Bugün ekranında ve sekmede ＋/− sayaç, gün gün geçmiş, tüm zamanların toplam litresi, hesabın adım adım dökümü ve su rozetleri.
+- **VKİ göstergesi:** Renkli ölçek ve işaret, 183 cm'ye göre sınıf/kilo aralığı tablosu. Sınırlar üstten alınır (100,4 kg Fazla kilolu, 83,7 kg Normal); sonraki sınıfa kalan kilo kilo kartında yazar, sınıf inince kutlama çıkar.
+- **Tüm tartılar kart oldu:** Sınıf renginde şerit, VKİ ve sınıf, önceki tartıya göre kilo ve VKİ farkı, "Yeni sınıf!" etiketi.
+- **Kitap tarihleri:** Başlama tarihi kaydedilir; başlama ve bitirme tarihi dokunarak değiştirilebilir; "X günde bitti"; tekrar okumaya alınınca eski bitirme tarihi saklanır.
+- **Rozetler tarihli ve kalıcı:** Kazanıldığı gün saklanır, seri bozulsa da rozet kalır. Başarılar ekranında Geçmiş zaman çizelgesi (rozetler, kitaplar, mükemmel günler).
+- 24 yeni rozet (Mükemmel ay, 100 gün seri, Sabahçı, Kuran dostu, Obeziteye veda, Su ustası, 1 ton su…).
+### Düzeltildi
+- VKİ tek ondalığa aşağı kesilerek gösterilir; 29,95 artık "30,0 · Fazla kilolu" diye çelişmez.
+
 ## [1.0.0] - 2026-12-04
 ### Eklendi
 - **Sınav sekmesi (ALES, YDS):** Hedef net girilir; deneme netleri tarihleriyle kaydedilir (ALES sayısal + sözel, YDS tek net ve yaklaşık puan). Son net, en iyi net, hedefe kalan net, ilerleme çubuğu, gidişat grafiği; kaydırarak silme.

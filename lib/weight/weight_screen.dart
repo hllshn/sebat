@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/clock.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
+import 'bmi_card.dart';
 import 'weight_chart.dart';
 import 'weight_hero.dart';
 import 'weight_store.dart';
@@ -25,7 +26,6 @@ class _WeightScreenState extends State<WeightScreen> {
     final theme = Theme.of(context);
     final kg = widget.store.latest() ?? startKg;
     final avg = widget.store.avg7(todayTr());
-    final b = bmi(kg);
     final history = widget.store.entries();
     final from = dateKey(todayTr().subtract(Duration(days: _range - 1)));
     final shown = _range == 0 ? history : history.where((e) => e.key.compareTo(from) >= 0).toList();
@@ -44,10 +44,11 @@ class _WeightScreenState extends State<WeightScreen> {
           WeightHero(store: widget.store),
           const SizedBox(height: 16),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            stat('VKİ · ${bmiClass(b)}', b.toStringAsFixed(1)),
             stat('7 günlük ort.', avg == null ? '—' : kgText(avg)),
             stat('Hedef (normal)', '${kgText(normalMaxKg)} kg'),
           ]),
+          const SizedBox(height: 16),
+          BmiCard(kg: kg),
           const SizedBox(height: 24),
           Row(children: [
             Expanded(child: Text('Grafik', style: theme.textTheme.titleMedium)),
@@ -128,21 +129,73 @@ class _HistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final diff = entry.value - prev;
-    final up = diff > 0;
-    final color = diff == 0 ? theme.colorScheme.onSurfaceVariant : (up ? kBad : kGood);
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      onTap: onTap,
-      title: Text(fullDate(DateTime.parse(entry.key))),
-      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(diff == 0 ? '±0' : '${up ? '+' : '−'}${kgText(diff.abs())}',
-            style: TextStyle(color: color, fontWeight: FontWeight.w700)),
-        const SizedBox(width: 16),
-        Text('${kgText(entry.value)} kg',
-            style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
-      ]),
+    final kg = entry.value;
+    final diff = kg - prev;
+    final bmiDiff = bmi(kg) - bmi(prev);
+    final band = bmiColors[bmiBand(kg)];
+    final newClass = bmiRank(kg) < bmiRank(prev);
+    Widget chip(String label, double d, String text) {
+      final c = d.abs() < 0.005 ? theme.colorScheme.onSurfaceVariant : (d > 0 ? kBad : kGood);
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (d.abs() >= 0.005) Icon(d > 0 ? Icons.arrow_upward : Icons.arrow_downward, size: 13, color: c),
+          const SizedBox(width: 2),
+          Text(label.isEmpty ? text : '$label $text', style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 12)),
+        ]),
+      );
+    }
+
+    String signed(double d, String s) => d.abs() < 0.005 ? '±0' : '${d > 0 ? '+' : '−'}$s';
+    final date = DateTime.parse(entry.key);
+    return Card(
+      elevation: 0,
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      color: theme.colorScheme.surfaceContainerHigh,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(width: 6, color: band),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(fullDate(date), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      Text.rich(TextSpan(children: [
+                        TextSpan(
+                            text: 'VKİ ${bmiText(kg)}',
+                            style: TextStyle(color: band, fontWeight: FontWeight.w800)),
+                        TextSpan(text: ' · ${bmiClass(kg)}'),
+                      ]), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 6, runSpacing: 4, children: [
+                        chip('', diff, '${signed(diff, kgText(diff.abs()))} kg'),
+                        chip('VKİ', bmiDiff, signed(bmiDiff, bmiDiff.abs().toStringAsFixed(2))),
+                        if (newClass)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(color: kGold, borderRadius: BorderRadius.circular(20)),
+                            child: const Text('Yeni sınıf!',
+                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                          ),
+                      ]),
+                    ]),
+                  ),
+                  Text('${kgText(kg)} kg',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()])),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }

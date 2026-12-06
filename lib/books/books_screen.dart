@@ -350,11 +350,15 @@ class _BookSheetState extends State<_BookSheet> {
       ..author = _author.text.trim()
       ..page = page
       ..total = total;
+    final today = dateKey(nowTr());
+    if (page > 0 || finish == true) b.startedOn ??= today;
     if (finish == true) {
-      b.finishedOn = dateKey(nowTr());
+      b.finishedOn = today;
       if (b.total != null) b.page = b.total!;
-    } else if (finish == false) {
+    } else if (finish == false && b.finishedOn != null) {
+      b.pastFinishes.add(b.finishedOn!);
       b.finishedOn = null;
+      b.startedOn = today;
     }
     if (widget.book == null) {
       await widget.store.add(b);
@@ -362,6 +366,12 @@ class _BookSheetState extends State<_BookSheet> {
       await widget.store.save();
     }
     return true;
+  }
+
+  Future<void> _setDate(void Function() apply) async {
+    apply();
+    await widget.store.save();
+    if (mounted) setState(() {});
   }
 
   bool _fail(String msg) {
@@ -423,9 +433,17 @@ class _BookSheetState extends State<_BookSheet> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (b.finished)
-                      Text('Bitirdin · ${longDate(DateTime.parse(b.finishedOn!))}',
-                          style: const TextStyle(color: kGood, fontWeight: FontWeight.w700)),
+                    if (b.startedOn != null)
+                      _DateLine('Başladın', b.startedOn!, onPick: (k) => _setDate(() => b.startedOn = k)),
+                    if (b.finished) ...[
+                      _DateLine('Bitirdin', b.finishedOn!,
+                          color: kGood, onPick: (k) => _setDate(() => b.finishedOn = k)),
+                      if (b.startedOn != null && b.startedOn!.compareTo(b.finishedOn!) <= 0)
+                        Text('${DateTime.parse(b.finishedOn!).difference(DateTime.parse(b.startedOn!)).inDays + 1} günde bitti',
+                            style: theme.textTheme.bodySmall),
+                    ],
+                    for (final p in b.pastFinishes)
+                      Text('Önceden bitirdin · ${fullDate(DateTime.parse(p))}', style: theme.textTheme.bodySmall),
                     TextButton.icon(
                       onPressed: _pickCover,
                       icon: const Icon(Icons.photo_library_outlined),
@@ -504,6 +522,41 @@ class _BookSheetState extends State<_BookSheet> {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Başladın · Cuma, 4 Aralık 2026 ✎"; dokununca tarih seçilir (geçmişe dönük kayıt için).
+class _DateLine extends StatelessWidget {
+  const _DateLine(this.label, this.dateKeyText, {required this.onPick, this.color});
+  final String label, dateKeyText;
+  final ValueChanged<String> onPick;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = DateTime.parse(dateKeyText);
+    return InkWell(
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: d,
+          firstDate: DateTime(2000),
+          lastDate: todayTr(),
+          helpText: '$label tarihi',
+        );
+        if (picked != null) onPick(dateKey(picked));
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Flexible(
+            child: Text('$label · ${fullDate(d)}', style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(width: 4),
+          Icon(Icons.edit_calendar_outlined, size: 16, color: color),
+        ]),
       ),
     );
   }

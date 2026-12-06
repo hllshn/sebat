@@ -16,6 +16,7 @@ import '../program/models.dart';
 import '../program/schedule.dart';
 import '../score/score.dart';
 import '../score/score_card.dart';
+import '../water/water.dart';
 import '../weight/weight_hero.dart';
 import '../weight/weight_store.dart';
 import '../widget/widget_plan.dart';
@@ -28,6 +29,7 @@ class TodayScreen extends StatefulWidget {
     required this.done,
     required this.weights,
     required this.books,
+    required this.water,
     required this.onOpenMeal,
     this.initialDay,
   });
@@ -36,6 +38,7 @@ class TodayScreen extends StatefulWidget {
   final PrayerRepo repo;
   final WeightStore weights;
   final BookStore books;
+  final WaterStore water;
   final DoneStore done;
   final void Function(Meal) onOpenMeal;
   final DateTime? initialDay;
@@ -201,6 +204,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 WeightSummary(store: widget.weights),
                 _RamadanChip(start: ramadanStart, day: _day, onPick: _pickRamadan),
                 ScoreCard(score: _score, day: _day, weights: widget.weights, books: widget.books),
+                WaterCard(store: widget.water, day: _day, weights: widget.weights),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
                   child: Row(children: [

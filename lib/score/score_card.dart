@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../books/book_store.dart';
 import '../core/clock.dart';
+import '../core/format.dart';
 import '../core/theme.dart';
 import '../weight/weight_store.dart';
 import 'score.dart';
@@ -88,7 +89,7 @@ class ScoreCard extends StatelessWidget {
           context: context,
           isScrollControlled: true,
           showDragHandle: true,
-          builder: (_) => _BadgesSheet(score: score, badges: badges),
+          builder: (_) => _BadgesSheet(score: score, badges: badges, books: books),
         ),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -131,9 +132,22 @@ class ScoreCard extends StatelessWidget {
 }
 
 class _BadgesSheet extends StatelessWidget {
-  const _BadgesSheet({required this.score, required this.badges});
+  const _BadgesSheet({required this.score, required this.badges, required this.books});
   final Score score;
   final List<Achievement> badges;
+  final BookStore books;
+
+  /// Tarih (yyyy-aa-gg), simge, metin; en yeni önce.
+  List<(String, IconData, String)> _history() => [
+        for (final b in badges)
+          if (b.earnedOn != null) (b.earnedOn!, b.icon, 'Rozet: ${b.title}'),
+        for (final b in books.books) ...[
+          if (b.startedOn != null) (b.startedOn!, Icons.play_circle_outline, '${b.title} · başladın'),
+          if (b.finishedOn != null) (b.finishedOn!, Icons.menu_book, '${b.title} · bitirdin'),
+          for (final p in b.pastFinishes) (p, Icons.menu_book, '${b.title} · bitirdin'),
+        ],
+        for (final d in score.perfectDays) (d, Icons.workspace_premium, 'Mükemmel gün'),
+      ]..sort((a, b) => b.$1.compareTo(a.$1));
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +178,7 @@ class _BadgesSheet extends StatelessWidget {
             children: [
               for (final b in badges)
                 Semantics(
-                  label: '${b.title}, ${b.earned ? 'kazanıldı' : 'henüz kazanılmadı'}: ${b.desc}',
+                  label: '${b.title}, ${b.earned ? 'kazanıldı ${fullDate(DateTime.parse(b.earnedOn!))}' : 'henüz kazanılmadı'}: ${b.desc}',
                   excludeSemantics: true,
                   child: Column(children: [
                     CircleAvatar(
@@ -178,15 +192,28 @@ class _BadgesSheet extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: b.earned ? null : theme.colorScheme.onSurfaceVariant)),
-                    Text(b.desc,
+                    Text(b.earnedOn != null ? shortDate(DateTime.parse(b.earnedOn!)) : b.desc,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                            color: b.earned ? _gold : theme.colorScheme.onSurfaceVariant,
+                            fontWeight: b.earned ? FontWeight.w700 : null)),
                   ]),
                 ),
             ],
           ),
+          const SizedBox(height: 24),
+          Text('Geçmiş', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          for (final (date, icon, text) in _history())
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              leading: Icon(icon, color: _gold),
+              title: Text(text),
+              trailing: Text(fullDate(DateTime.parse(date)).split(', ').last,
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+            ),
         ],
       ),
     );

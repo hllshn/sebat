@@ -10,17 +10,35 @@ const startKg = 105.5;
 
 double bmi(double kg) => kg / (heightM * heightM);
 
-String bmiClass(double v) {
-  if (v < 18.5) return 'Zayıf';
-  if (v < 25) return 'Normal';
-  if (v < 30) return 'Fazla kilolu';
-  if (v < 35) return 'Obez 1. derece';
-  if (v < 40) return 'Obez 2. derece';
-  return 'Obez 3. derece';
+/// VKİ tek ondalık, aşağı kesilir: 29,95 "30,0" değil "29,9" görünür, sınıfla çelişmez.
+String bmiText(double kg) => ((bmi(kg) * 10 + 1e-9).floor() / 10).toStringAsFixed(1);
+
+/// VKİ sınıfları ve üst sınırları (Zayıf hedef değil, sıralamaya girmez).
+const _bmiClasses = [(25.0, 'Normal'), (30.0, 'Fazla kilolu'), (35.0, 'Obez 1. derece'), (40.0, 'Obez 2. derece')];
+
+/// VKİ sınırına karşılık gelen kilo, 0,1 kg aşağı yuvarlanır: bu kiloya inen alttaki sınıfa girmiş olur.
+double limitKg(double v) => (v * heightM * heightM * 10).floor() / 10;
+
+/// 0 Normal, 1 Fazla kilolu, 2–4 Obez 1–3. derece.
+int bmiRank(double kg) {
+  final i = _bmiClasses.indexWhere((c) => kg <= limitKg(c.$1));
+  return i < 0 ? _bmiClasses.length : i;
 }
 
-/// Normal VKİ sınıfının üst sınırına karşılık gelen kilo.
-double get normalMaxKg => 25.0 * heightM * heightM;
+String bmiClass(double kg) {
+  if (bmi(kg) < 18.5) return 'Zayıf';
+  final r = bmiRank(kg);
+  return r < _bmiClasses.length ? _bmiClasses[r].$2 : 'Obez 3. derece';
+}
+
+/// Bir üst (daha sağlıklı) sınıf ve ona ayak basılacak kilo; Normal'deyse null.
+(String, double)? nextBmiGoal(double kg) {
+  final r = bmiRank(kg);
+  return r == 0 ? null : (_bmiClasses[r - 1].$2, limitKg(_bmiClasses[r - 1].$1));
+}
+
+/// Normal sınıfın üst sınırı (183 cm için 83,7 kg).
+double get normalMaxKg => limitKg(25);
 
 /// Türkçe klavyedeki virgülü de kabul eder; 30–300 kg dışını reddeder; 10 gramlık hassasiyet.
 double? parseKg(String input) {

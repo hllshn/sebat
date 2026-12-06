@@ -4,6 +4,7 @@ import 'package:sebat/core/clock.dart';
 import 'package:sebat/main.dart';
 import 'package:sebat/notify/notifier.dart';
 import 'package:sebat/today/today_screen.dart';
+import 'package:sebat/water/water.dart';
 import 'package:sebat/weight/weight_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,6 +23,8 @@ void main() {
     expect(find.text('Sıradaki'), findsNothing); // başka gün açıldı
     await tester.scrollUntilVisible(find.text('Uyanış, sabah namazı'), 200,
         scrollable: find.descendant(of: find.byType(TodayScreen), matching: find.byType(Scrollable)).first);
+    await tester.ensureVisible(find.text('Uyanış, sabah namazı'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Uyanış, sabah namazı'));
     await tester.pump();
     expect(find.text('+10 puan · Uyanış, sabah namazı'), findsOneWidget);
@@ -53,9 +56,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('104.8'), findsNWidgets(2)); // son kilo + 7 günlük ortalama
     expect(find.text('Başlangıçtan −0.7 kg'), findsOneWidget);
+    expect(find.text('Obez · 1. derece'), findsOneWidget); // VKİ tablosunda bulunduğun satır
+    expect(find.text('100.5 kg ve üstü'), findsOneWidget);
     expect(find.text('Harika! −0.7 kg. Devam!'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('104.8 kg'), 300, scrollable: find.descendant(of: find.byType(WeightScreen), matching: find.byType(Scrollable)).first);
     expect(find.text('104.8 kg'), findsOneWidget); // günlük kayıt satırı
+    expect(find.text('VKİ −0.21'), findsOneWidget); // 105.5 → 104.8 kg
+    expect(find.text('−0.7 kg'), findsOneWidget);
+  });
+
+  testWidgets('VKİ sınıfı inince kutlama ve sonraki hedef gösterilir', (tester) async {
+    initClock();
+    SharedPreferences.setMockInitialValues({
+      'setupDone': true,
+      'diyanetSyncedOn': dateKey(nowTr()),
+      'weights': '{"2020-01-01": 100.6}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(SebatApp(prefs: prefs));
+    await tester.tap(find.text('Kilo'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Fazla kilolu için 100.4 kg\'a 0.2 kg kaldı'), findsOneWidget);
+    await tester.tap(find.textContaining('kiloyu gir'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('kgField')), '100,4');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Yeni sınıf: Fazla kilolu!'), findsOneWidget);
+    await tester.tap(find.text('Elhamdülillah'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Normal için 83.7 kg\'a 16.7 kg kaldı'), findsOneWidget);
   });
 
   testWidgets('önceki tartıdan fazlaysa kilo aldın uyarısı çıkar, 2 hane saklanır', (tester) async {
@@ -217,6 +247,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(prefs.getString('weights'), '{"2026-11-20":105.05}');
   });
+
+  testWidgets('su sekmesi: hedef son tartıdan, + ile bardak eklenir', (tester) async {
+    initClock();
+    SharedPreferences.setMockInitialValues({
+      'setupDone': true,
+      'diyanetSyncedOn': dateKey(nowTr()),
+      'weights': '{"2026-12-01": 105.5, "2026-12-05": 103.6}',
+      'water:2026-11-01': 10,
+      'water:2026-11-02': 490,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(SebatApp(prefs: prefs));
+    await tester.pump();
+    await tester.tap(find.text('Su'));
+    await tester.pumpAndSettle();
+    final tab = find.byType(WaterScreen);
+    expect(find.descendant(of: tab, matching: find.text('103.6 kg')), findsOneWidget);
+    await tester.tap(find.descendant(of: tab, matching: find.byTooltip('Bir bardak içtim')));
+    await tester.pump();
+    expect(find.descendant(of: tab, matching: find.text('Su · 1 / 17 bardak')), findsOneWidget);
+    expect(prefs.getInt('water:${dateKey(nowTr())}'), 1);
+    expect(find.descendant(of: tab, matching: find.text('100.2 litre')), findsOneWidget); // 501 bardak × 200 ml
+    expect(find.descendant(of: tab, matching: find.textContaining('1 Kasım 2026')), findsWidgets);
+    expect(prefs.getString('badgeDates'), contains('100 litre'));
+  });
+
 }
 
 class _OffNotifier extends Notifier {

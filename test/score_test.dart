@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sebat/books/book_store.dart';
 import 'package:sebat/score/score.dart';
+import 'package:sebat/water/water.dart';
 import 'package:sebat/weight/weight_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,5 +39,38 @@ void main() {
     final earned = {for (final b in s.badges(DateTime(2026, 12, 3), weights: w)) if (b.earned) b.title};
     expect(earned, containsAll(['İlk adım', 'Beş vakit', '3 gün seri', 'İlk kilo']));
     expect(earned, isNot(contains('Mükemmel gün')));
+  });
+
+  test('rozet tarihi saklanır, seri bozulsa da rozet kalır; aynı gün geri alınırsa silinir', () async {
+    SharedPreferences.setMockInitialValues({
+      'done:2026-12-01': ['kuran'], 'done:2026-12-02': ['kuran'], 'done:2026-12-03': ['kuran'],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final s = Score(prefs);
+    Achievement seri(DateTime d) => s.badges(d).firstWhere((b) => b.title == '3 gün seri');
+    expect(seri(DateTime(2026, 12, 3)).earnedOn, '2026-12-03');
+    expect(seri(DateTime(2026, 12, 10)).earned, isTrue); // seri bitti, rozet duruyor
+    expect(seri(DateTime(2026, 12, 10)).earnedOn, '2026-12-03');
+
+    await prefs.setStringList('done:2026-12-10', ['spor']);
+    expect(s.badges(DateTime(2026, 12, 10)).firstWhere((b) => b.title == 'İlk adım').earnedOn, '2026-12-03');
+    final sporcu = s.badges(DateTime(2026, 12, 10)).firstWhere((b) => b.title == 'Sporcu');
+    expect(sporcu.earned, isFalse);
+  });
+
+  test('kitap başlama ve önceki bitirme tarihleri JSON ile korunur', () {
+    final b = Book(id: 'x', title: 'T', author: '', risale: false, startedOn: '2026-11-01', finishedOn: '2026-12-01')
+      ..pastFinishes.add('2025-05-05');
+    final r = Book.fromJson(b.toJson());
+    expect((r.startedOn, r.finishedOn), ('2026-11-01', '2026-12-01'));
+    expect(r.pastFinishes, ['2025-05-05']);
+    expect(Book.fromJson({'id': 'y', 'title': 'Eski'}).pastFinishes, isEmpty);
+  });
+
+  test('su hedefi: boy ve kiloya göre, keto payı dahil', () {
+    expect(waterGlasses(105.5), 17); // ~3,3 L
+    expect(waterGlasses(103.6), 17);
+    expect(waterGlasses(60), 13); // 60×35+500 = 2600 ml; // alt sınırın altında gerçek kilo
+    expect(waterGlasses(90) < waterGlasses(105.5), isTrue);
   });
 }

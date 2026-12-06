@@ -8,6 +8,7 @@ import 'dessert.dart';
 import 'kitchen.dart';
 import 'nutrition.dart';
 import 'ratings.dart';
+import 'recipe_art.dart';
 import 'recipes.dart';
 
 String _carbG(Recipe r) => '${r.netCarbG % 1 == 0 ? r.netCarbG.toInt() : r.netCarbG} g';
@@ -221,7 +222,7 @@ class _KitchenScreenState extends State<KitchenScreen> {
                               borderRadius: BorderRadius.circular(16),
                               gradient: LinearGradient(colors: [color.withValues(alpha: 0.75), color]),
                             ),
-                            child: Text(emoji, style: const TextStyle(fontSize: 30)),
+                            child: RecipeArt(recipe: r, fallback: emoji, size: 56),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -307,8 +308,8 @@ class RecipePage extends StatelessWidget {
                 ),
               ),
               child: Align(
-                alignment: const Alignment(0.75, -0.1),
-                child: Text(emoji, style: const TextStyle(fontSize: 84)),
+                alignment: const Alignment(0.8, -0.1),
+                child: RecipeArt(recipe: recipe, fallback: emoji, size: 150),
               ),
             ),
           ),

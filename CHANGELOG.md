@@ -12,6 +12,7 @@ Sürümler [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar.
 - **Kitap tarihleri:** Başlama tarihi kaydedilir; başlama ve bitirme tarihi dokunarak değiştirilebilir; "X günde bitti"; tekrar okumaya alınınca eski bitirme tarihi saklanır.
 - **Rozetler tarihli ve kalıcı:** Kazanıldığı gün saklanır, seri bozulsa da rozet kalır. Başarılar ekranında Geçmiş zaman çizelgesi (rozetler, kitaplar, mükemmel günler).
 - 24 yeni rozet (Mükemmel ay, 100 gün seri, Sabahçı, Kuran dostu, Obeziteye veda, Su ustası, 1 ton su…).
+- **Tarif görselleri malzemelerden:** Her tarif kendi 2–3 ana malzemesinin emojileriyle çizilir (menemen 🥚🍅🫑); 75 tarifte 74 farklı görsel. Yağ, su, tatlandırıcı gibi ortak malzemeler görsele girmez.
 ### Düzeltildi
 - VKİ tek ondalığa aşağı kesilerek gösterilir; 29,95 artık "30,0 · Fazla kilolu" diye çelişmez.
 

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sebat/kitchen/kitchen.dart';
 import 'package:sebat/kitchen/kitchen_screen.dart';
+import 'package:sebat/kitchen/recipe_art.dart';
 import 'package:sebat/kitchen/recipes.dart';
 import 'package:sebat/program/models.dart';
 
@@ -57,6 +58,14 @@ void main() {
     expect(emoji('karides-guvec'), '🐟');
     expect(emoji('tavuk-kavurma'), '🍗');
     expect(emoji('et-sote'), '🥩');
+  });
+
+  test('tarif görseli malzemelerden: yağ ve baharat girmez, tarifler birbirinden ayrılır', () {
+    List<String> e(String id) => ingredientEmojis(recipes.firstWhere((r) => r.id == id));
+    expect(e('menemen'), ['🥚', '🍅', '🫑']);
+    expect(e('sucuklu-yumurta'), ['🌭', '🥚']);
+    expect(recipes.map((r) => ingredientEmojis(r).join()).toSet().length, greaterThanOrEqualTo(recipes.length - 2));
+    expect(recipes.where((r) => ingredientEmojis(r).isEmpty), isEmpty);
   });
 
   test('arama: ad ve malzeme, Türkçe harfler, çok kelime', () {

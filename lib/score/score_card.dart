@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../books/book_store.dart';
 import '../core/clock.dart';
 import '../core/format.dart';
+import '../review/review.dart';
 import '../core/theme.dart';
 import '../weight/weight_store.dart';
 import 'score.dart';
@@ -67,7 +69,9 @@ class _Burst extends CustomPainter {
 
 /// Seviye, bugünkü ve toplam puan, seri; dokununca rozetler.
 class ScoreCard extends StatelessWidget {
-  const ScoreCard({super.key, required this.score, required this.day, required this.weights, required this.books});
+  const ScoreCard(
+      {super.key, required this.score, required this.day, required this.weights, required this.books, required this.prefs});
+  final SharedPreferences prefs;
   final Score score;
   final DateTime day;
   final WeightStore weights;
@@ -89,7 +93,7 @@ class ScoreCard extends StatelessWidget {
           context: context,
           isScrollControlled: true,
           showDragHandle: true,
-          builder: (_) => _BadgesSheet(score: score, badges: badges, books: books),
+          builder: (_) => _BadgesSheet(score: score, badges: badges, books: books, weights: weights, prefs: prefs),
         ),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -132,10 +136,13 @@ class ScoreCard extends StatelessWidget {
 }
 
 class _BadgesSheet extends StatelessWidget {
-  const _BadgesSheet({required this.score, required this.badges, required this.books});
+  const _BadgesSheet(
+      {required this.score, required this.badges, required this.books, required this.weights, required this.prefs});
   final Score score;
   final List<Achievement> badges;
   final BookStore books;
+  final WeightStore weights;
+  final SharedPreferences prefs;
 
   /// Tarih (yyyy-aa-gg), simge, metin; en yeni önce.
   List<(String, IconData, String)> _history() => [
@@ -202,6 +209,13 @@ class _BadgesSheet extends StatelessWidget {
                   ]),
                 ),
             ],
+          ),
+          const SizedBox(height: 16),
+          FilledButton.tonalIcon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => ReviewPage.year(nowTr().year, prefs: prefs, books: books, weights: weights))),
+            icon: const Icon(Icons.auto_graph),
+            label: Text('${nowTr().year} özeti'),
           ),
           const SizedBox(height: 24),
           Text('Geçmiş', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),

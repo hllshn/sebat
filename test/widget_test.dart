@@ -83,8 +83,14 @@ void main() {
     await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();
     expect(find.text('Yeni sınıf: Fazla kilolu!'), findsOneWidget);
-    await tester.tap(find.text('Elhamdülillah'));
-    await tester.pumpAndSettle();
+    final seen = <String?>{};
+    while (find.text('Elhamdülillah').evaluate().isNotEmpty) {
+      seen.addAll(find.textContaining('Yeni').evaluate().map((e) => (e.widget as Text).data));
+      await tester.tap(find.text('Elhamdülillah').last);
+      await tester.pumpAndSettle();
+    }
+    // Tartıdan gelen rozetler de kutlanır, sırayla.
+    expect(seen, containsAll(['Yeni sınıf: Fazla kilolu!', 'Yeni rozet: −5 kg', 'Yeni rozet: Obeziteye veda']));
     expect(find.textContaining('Normal için 83.7 kg\'a 16.7 kg kaldı'), findsOneWidget);
   });
 
@@ -238,6 +244,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('105.2 kg'), 300,
         scrollable: find.descendant(of: find.byType(WeightScreen), matching: find.byType(Scrollable)).first);
+    await tester.drag(find.byType(WeightScreen), const Offset(0, -300));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('105.2 kg'));
     await tester.pumpAndSettle();
     expect(find.text('Tartıyı düzenle'), findsOneWidget);
@@ -263,14 +271,19 @@ void main() {
     await tester.tap(find.text('Su'));
     await tester.pumpAndSettle();
     final tab = find.byType(WaterScreen);
-    expect(find.descendant(of: tab, matching: find.text('103.6 kg')), findsOneWidget);
+    expect(find.descendant(of: tab, matching: find.textContaining('son tartı 103.6 kg')), findsOneWidget);
     await tester.tap(find.descendant(of: tab, matching: find.byTooltip('Bir bardak içtim')));
     await tester.pump();
-    expect(find.descendant(of: tab, matching: find.text('Su · 1 / 17 bardak')), findsOneWidget);
+    expect(find.descendant(of: tab, matching: find.text('Su · 1 / ${waterTargetOn(prefs, todayTr(), 103.6)} bardak')), findsOneWidget);
     expect(prefs.getInt('water:${dateKey(nowTr())}'), 1);
     expect(find.descendant(of: tab, matching: find.text('100.2 litre')), findsOneWidget); // 501 bardak × 200 ml
     expect(find.descendant(of: tab, matching: find.textContaining('1 Kasım 2026')), findsWidgets);
     expect(prefs.getString('badgeDates'), contains('100 litre'));
+    await tester.scrollUntilVisible(find.text('Magnezyum'), 200,
+        scrollable: find.descendant(of: tab, matching: find.byType(Scrollable)).first);
+    await tester.tap(find.text('Magnezyum'));
+    await tester.pump();
+    expect(prefs.getStringList('elektrolit:${dateKey(nowTr())}'), ['Magnezyum']);
   });
 
 }

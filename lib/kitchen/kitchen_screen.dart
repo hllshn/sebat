@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../core/clock.dart';
 import '../core/format.dart';
@@ -222,7 +226,10 @@ class _KitchenScreenState extends State<KitchenScreen> {
                               borderRadius: BorderRadius.circular(16),
                               gradient: LinearGradient(colors: [color.withValues(alpha: 0.75), color]),
                             ),
-                            child: RecipeArt(recipe: r, fallback: emoji, size: 56),
+                            clipBehavior: Clip.antiAlias,
+                            child: ratings.photo(r.id) == null
+                                ? RecipeArt(recipe: r, fallback: emoji, size: 56)
+                                : Image.file(File(ratings.photo(r.id)!), width: 60, height: 60, fit: BoxFit.cover),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -286,33 +293,88 @@ class RecipePage extends StatelessWidget {
   final Recipe recipe;
   final RecipeRatings ratings;
 
+  /// Kamera ya da galeriden; seçicinin geçici dosyası silinebilir, uygulama klasörüne kopyalanır.
+  Future<void> _pickPhoto(BuildContext context) async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Fotoğraf çek'),
+              onTap: () => Navigator.pop(c, ImageSource.camera)),
+          ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Galeriden seç'),
+              onTap: () => Navigator.pop(c, ImageSource.gallery)),
+        ]),
+      ),
+    );
+    if (source == null) return;
+    final x = await ImagePicker().pickImage(source: source, maxWidth: 1200, imageQuality: 85);
+    if (x == null) return;
+    final dir = Directory('${(await getApplicationDocumentsDirectory()).path}/recipes');
+    await dir.create(recursive: true);
+    final dest = '${dir.path}/${recipe.id}-${DateTime.now().millisecondsSinceEpoch}.jpg';
+    await File(x.path).copy(dest);
+    final old = ratings.photo(recipe.id);
+    await ratings.setPhoto(recipe.id, dest);
+    if (old != null) File(old).delete().ignore();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final (emoji, color) = recipeLook(recipe);
     return Scaffold(
       body: CustomScrollView(slivers: [
-        SliverAppBar(
-          expandedHeight: 200,
-          pinned: true,
-          backgroundColor: color,
-          foregroundColor: Colors.white,
-          flexibleSpace: FlexibleSpaceBar(
-            title: Text(recipe.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-            background: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [color.withValues(alpha: 0.7), color, Color.lerp(color, Colors.black, 0.3)!],
+        ListenableBuilder(
+          listenable: ratings,
+          builder: (context, _) {
+            final photo = ratings.photo(recipe.id);
+            return SliverAppBar(
+              expandedHeight: 200,
+              pinned: true,
+              backgroundColor: color,
+              foregroundColor: Colors.white,
+              actions: [
+                IconButton(
+                  tooltip: photo == null ? 'Yaptığın yemeğin fotoğrafını ekle' : 'Fotoğrafı değiştir',
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  onPressed: () => _pickPhoto(context),
                 ),
+              ],
+              flexibleSpace: FlexibleSpaceBar(
+                title: Text(recipe.title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                background: photo != null
+                    ? Stack(fit: StackFit.expand, children: [
+                        Image.file(File(photo), fit: BoxFit.cover),
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.black26, Colors.transparent, Colors.black54],
+                            ),
+                          ),
+                        ),
+                      ])
+                    : DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [color.withValues(alpha: 0.7), color, Color.lerp(color, Colors.black, 0.3)!],
+                          ),
+                        ),
+                        child: Align(
+                          alignment: const Alignment(0.8, -0.1),
+                          child: RecipeArt(recipe: recipe, fallback: emoji, size: 150),
+                        ),
+                      ),
               ),
-              child: Align(
-                alignment: const Alignment(0.8, -0.1),
-                child: RecipeArt(recipe: recipe, fallback: emoji, size: 150),
-              ),
-            ),
-          ),
+            );
+          },
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),

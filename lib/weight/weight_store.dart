@@ -72,6 +72,19 @@ class WeightStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Bel çevresi (cm), gün → ölçü; tarihe göre artan.
+  List<MapEntry<String, double>> waists() {
+    final raw = _prefs.getString('waist');
+    if (raw == null) return [];
+    return (jsonDecode(raw) as Map<String, dynamic>).entries.map((e) => MapEntry(e.key, (e.value as num).toDouble())).toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+  }
+
+  Future<void> putWaist(DateTime day, double cm) async {
+    await _prefs.setString('waist', jsonEncode({for (final e in waists()) e.key: e.value, dateKey(day): cm}));
+    notifyListeners();
+  }
+
   Future<void> remove(String key) async {
     final m = all()..remove(key);
     await _prefs.setString('weights', jsonEncode(m));

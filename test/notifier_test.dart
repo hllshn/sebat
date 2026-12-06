@@ -25,4 +25,17 @@ void main() {
     expect(a.toSet().length, a.length);
     expect(a.every((id) => id >= 0 && id < (1 << 31)), isTrue);
   });
+
+  test('su hatırlatması: geride kalınca, gelecekteki saatlerde; oruçta iftardan sonra', () {
+    initClock();
+    final day = DateTime(2026, 12, 7);
+    final plan = planWater(day, trAt(day, 11, 0), 2, 17);
+    expect([for (final (p, _) in plan) p.at.hour], [10, 12, 14, 16, 18, 20, 22]);
+    expect([for (final (p, due) in plan) if (due) p.at.hour], [12, 14, 16, 18, 20, 22]); // 10 geçti
+    expect(plan[1].$1.body, contains('2/17'));
+    // Yetişmişsen o saatin hatırlatması yok.
+    expect([for (final (p, due) in planWater(day, trAt(day, 11, 0), 6, 17)) if (due) p.at.hour], [14, 16, 18, 20, 22]);
+    final iftar = trAt(day, 17, 0);
+    expect([for (final (p, _) in planWater(day, trAt(day, 9, 0), 0, 17, iftar: iftar)) p.at.hour], [19, 21]);
+  });
 }

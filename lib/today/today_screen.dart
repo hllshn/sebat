@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../backup/backup.dart';
 import '../books/book_store.dart';
 import '../core/clock.dart';
 import '../core/format.dart';
@@ -14,6 +15,7 @@ import '../program/day_type.dart';
 import '../program/done_store.dart';
 import '../program/models.dart';
 import '../program/schedule.dart';
+import '../review/review.dart';
 import '../score/score.dart';
 import '../score/score_card.dart';
 import '../water/water.dart';
@@ -30,6 +32,7 @@ class TodayScreen extends StatefulWidget {
     required this.weights,
     required this.books,
     required this.water,
+    required this.onBadges,
     required this.onOpenMeal,
     this.initialDay,
   });
@@ -39,6 +42,9 @@ class TodayScreen extends StatefulWidget {
   final WeightStore weights;
   final BookStore books;
   final WaterStore water;
+
+  /// Yeni rozet varsa kutlar (HomeShell'de tek yerden).
+  final Future<void> Function() onBadges;
   final DoneStore done;
   final void Function(Meal) onOpenMeal;
   final DateTime? initialDay;
@@ -70,18 +76,14 @@ class _TodayScreenState extends State<TodayScreen> {
 
   late final _score = Score(widget.prefs);
 
-  List<Achievement> _badges() => _score.badges(nowTr(), weights: widget.weights, books: widget.books);
-
   /// İşaretle/geri al; puan, mükemmel gün bonusu ve yeni rozetler için kutlama gösterir.
   Future<void> _toggle(List<Item> items, Item item) async {
-    final before = {for (final b in _badges()) if (b.earned) b.title};
     await widget.done.toggle(_day, item.id);
     final done = widget.done.doneOn(_day);
     final nowDone = done.contains(item.id);
     nowDone ? HapticFeedback.lightImpact() : HapticFeedback.selectionClick();
     final perfect = items.every((i) => done.contains(i.id));
     final newPerfect = await _score.markPerfect(_day, perfect);
-    final fresh = _badges().where((b) => b.earned && !before.contains(b.title)).toList();
     if (!mounted) return;
     setState(() {});
     final m = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
@@ -95,11 +97,13 @@ class _TodayScreenState extends State<TodayScreen> {
       await showCelebration(context, Icons.workspace_premium, 'Mükemmel gün!',
           'Bugünün bütün maddelerini bitirdin. +$perfectBonus bonus puan.');
     }
-    for (final b in fresh) {
-      if (!mounted) return;
-      await showCelebration(context, b.icon, 'Yeni rozet: ${b.title}', b.desc);
-    }
+    await widget.onBadges();
   }
+
+  void _openWeek() => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => ReviewPage.week(_day,
+            prefs: widget.prefs, books: widget.books, weights: widget.weights, extra: weeklyExtras(widget.prefs, widget.weights)),
+      ));
 
   Future<void> _pickRamadan() async {
     final cur = ramadanStartOf(widget.prefs);
@@ -203,7 +207,7 @@ class _TodayScreenState extends State<TodayScreen> {
                   ),
                 WeightSummary(store: widget.weights),
                 _RamadanChip(start: ramadanStart, day: _day, onPick: _pickRamadan),
-                ScoreCard(score: _score, day: _day, weights: widget.weights, books: widget.books),
+                ScoreCard(score: _score, day: _day, weights: widget.weights, books: widget.books, prefs: widget.prefs),
                 WaterCard(store: widget.water, day: _day, weights: widget.weights),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
@@ -227,8 +231,14 @@ class _TodayScreenState extends State<TodayScreen> {
                     current: current == i,
                     done: done.contains(items[i].id),
                     onTap: () => _toggle(items, items[i]),
-                    onMeal: items[i].meal == null ? null : () => widget.onOpenMeal(items[i].meal!),
+                    action: items[i].meal != null
+                        ? (Icons.restaurant_menu, 'Tarifler', () => widget.onOpenMeal(items[i].meal!))
+                        : items[i].id == 'degerlendirme'
+                            ? (Icons.insights, 'Haftanın özeti', _openWeek)
+                            : null,
                   ),
+                const SizedBox(height: 16),
+                BackupTile(prefs: widget.prefs),
               ],
             )),
           ),
@@ -368,13 +378,15 @@ class _ItemRow extends StatelessWidget {
     required this.current,
     required this.done,
     required this.onTap,
-    this.onMeal,
+    this.action,
   });
 
   final Item item;
   final bool past, current, done;
   final VoidCallback onTap;
-  final VoidCallback? onMeal;
+
+  /// Satırın sağındaki ek düğme: öğünde tarifler, değerlendirmede haftanın özeti.
+  final (IconData, String, VoidCallback)? action;
 
   @override
   Widget build(BuildContext context) {
@@ -427,8 +439,8 @@ class _ItemRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (onMeal != null)
-                    IconButton(tooltip: 'Tarifler', icon: const Icon(Icons.restaurant_menu), onPressed: onMeal),
+                  if (action case (final icon, final tip, final onPressed))
+                    IconButton(tooltip: tip, icon: Icon(icon), onPressed: onPressed),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
                     transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),

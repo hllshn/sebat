@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="prayer_widget_desc">Bugünün namaz vakitleri ve sıradakine kalan süre</string>
+    <string name="prayer_widget_desc">Namaz vakitleri, sıradakine kalan süre, program ve su sayacı</string>
 </resources>

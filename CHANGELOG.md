@@ -6,6 +6,16 @@ Sürümler [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar.
 
 ## [Yayınlanmamış]
 ### Eklendi
+- **Yedekleme:** Bütün kayıtlar tek dosyaya yedeklenir, istenen yere (Drive, İndirilenler) kaydedilir ve geri yüklenir. Bugün ekranının sonunda ve haftalık değerlendirmede; son yedek tarihi gösterilir.
+- **Haftalık değerlendirme ekranı:** Pazar 22:00 maddesindeki düğmeyle; kilo, VKİ, su, namaz, mükemmel gün, spor, ALES, okuma, biten kitap ve rozetler geçen haftayla karşılaştırmalı. Sonunda bel ölçüsü ve yedek.
+- **Yıl özeti:** Başarılar ekranından, aynı özet bir yıl için.
+- **Bütün rozetlerde kutlama:** Su, tartı ve kitaptan gelen rozetler de kutlanır.
+- **Su hatırlatmaları:** Gün içinde 2 saatte bir, o saate kadar içilmesi gerekenin gerisindeysen; oruç günlerinde iftardan sonra. Spor günü hedefe +2 bardak.
+- **Okuma hızı:** Sayfa girişleri tarihli tutulur; kitapta günlük sayfa ve tahmini bitiş tarihi.
+- **Bel çevresi:** Kilo sekmesinde ve haftalık değerlendirmede; 94/102 cm risk eşikleri, öncekine göre fark.
+- **Elektrolitler:** Su sekmesinde günlük tuz, magnezyum, potasyum işaretleri.
+- **Widget'ta su sayacı:** Namaz widget'ında bugünkü bardak/hedef ve uygulamayı açmadan "+ bardak".
+- **Yemek fotoğrafı:** Tarif sayfasından çekilir ya da galeriden seçilir; kartta ve başlıkta görünür.
 - **Su sekmesi:** Günlük hedef son tartıdan otomatik hesaplanır (normal VKİ alt sınırı + fazlanın %40'ı, × 35 ml, keto için +500 ml; 200 ml bardak). Bugün ekranında ve sekmede ＋/− sayaç, gün gün geçmiş, tüm zamanların toplam litresi, hesabın adım adım dökümü ve su rozetleri.
 - **VKİ göstergesi:** Renkli ölçek ve işaret, 183 cm'ye göre sınıf/kilo aralığı tablosu. Sınırlar üstten alınır (100,4 kg Fazla kilolu, 83,7 kg Normal); sonraki sınıfa kalan kilo kilo kartında yazar, sınıf inince kutlama çıkar.
 - **Tüm tartılar kart oldu:** Sınıf renginde şerit, VKİ ve sınıf, önceki tartıya göre kilo ve VKİ farkı, "Yeni sınıf!" etiketi.

@@ -25,10 +25,18 @@ class PrayerWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_TICK) refresh(context)
+        if (intent.action == ACTION_WATER) {
+            // Su sayısı uygulamayla aynı anahtarda; uygulama açılınca önbelleğini yeniden okur.
+            val p = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            val k = "flutter.water:${key(Calendar.getInstance(TR))}"
+            p.edit().putLong(k, p.getLong(k, 0) + 1).apply()
+            refresh(context)
+        }
     }
 
     companion object {
         private const val ACTION_TICK = "com.xelil.sebat.PRAYER_WIDGET_TICK"
+        private const val ACTION_WATER = "com.xelil.sebat.WATER_ADD"
         private val TR = TimeZone.getTimeZone("Europe/Istanbul")
         private val NAMES = listOf("İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı")
         private val KEYS = listOf("imsak", "gunes", "ogle", "ikindi", "aksam", "yatsi")
@@ -60,6 +68,26 @@ class PrayerWidget : AppWidgetProvider() {
             } catch (_: Exception) {
                 null
             }
+        }
+
+        /** Bugünkü bardak / hedef (hedefleri uygulama "waterTargets" anahtarına yazar) ve "+" düğmesi. */
+        private fun water(context: Context, v: RemoteViews) {
+            val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            val day = key(Calendar.getInstance(TR))
+            val n = prefs.getLong("flutter.water:$day", 0)
+            val target = try {
+                JSONObject(prefs.getString("flutter.waterTargets", "{}")!!).optInt(day, 0)
+            } catch (_: Exception) {
+                0
+            }
+            v.setTextViewText(R.id.water, when {
+                target in 1..n -> "💧 $n / $target · hedef tamam!"
+                target > 0 -> "💧 Su: $n / $target bardak"
+                else -> "💧 Su: $n bardak"
+            })
+            v.setOnClickPendingIntent(R.id.water_plus, PendingIntent.getBroadcast(context, 2,
+                Intent(context, PrayerWidget::class.java).setAction(ACTION_WATER),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         }
 
         private fun hm(ms: Long): String {
@@ -106,6 +134,7 @@ class PrayerWidget : AppWidgetProvider() {
             val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             v.setOnClickPendingIntent(R.id.root, open)
+            water(context, v)
 
             val now = System.currentTimeMillis()
             val nextItem = program(context, v, now)

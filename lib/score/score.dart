@@ -130,9 +130,9 @@ class Score {
     final risaleDone = books?.books.where((b) => b.finished && b.risale).length ?? 0;
     final risaleAll = books?.books.where((b) => b.risale).length ?? 0;
     final weighStreak = weights?.streak(today) ?? 0;
-    final waterTarget = waterGlasses(kg ?? startKg);
-    final waterHistory = WaterStore(_prefs).history();
-    final waterDays = waterHistory.where((e) => e.value >= waterTarget).length;
+    final water = WaterStore(_prefs);
+    final waterHistory = water.history();
+    final waterDays = waterHistory.where((e) => e.value >= water.target(DateTime.parse(e.key), kg ?? startKg)).length;
     final waterL = waterHistory.fold(0, (a, e) => a + e.value) * glassMl / 1000;
     return [
       Achievement('İlk adım', 'Programdan bir maddeyi tamamla', Icons.flag, days.values.any((s) => s.isNotEmpty)),

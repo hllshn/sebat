@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/clock.dart';
+
 const risaleAuthor = 'Bediüzzaman Said Nursî';
 
 /// Külliyatın ana eserleri; ilk açılışta Risale-i Nur rafına eklenir.
@@ -23,8 +25,10 @@ class Book {
     this.finishedOn,
     this.startedOn,
     List<String>? pastFinishes,
+    Map<String, int>? log,
     this.image,
-  }) : pastFinishes = pastFinishes ?? [];
+  })  : pastFinishes = pastFinishes ?? [],
+        log = log ?? {};
 
   final String id;
   String title, author;
@@ -41,6 +45,26 @@ class Book {
   /// "Tekrar okumaya al" ile kapanan önceki bitirme tarihleri.
   final List<String> pastFinishes;
 
+  /// Gün → o gün kalınan sayfa; okuma hızı ve tahmini bitiş bundan.
+  final Map<String, int> log;
+
+  /// Son 30 gündeki kayıtlara göre günlük sayfa; en az iki farklı gün yoksa null.
+  double? pagesPerDay(DateTime today) {
+    final from = dateKey(today.subtract(const Duration(days: 30)));
+    final e = log.entries.where((e) => e.key.compareTo(from) >= 0).toList()..sort((a, b) => a.key.compareTo(b.key));
+    if (e.length < 2) return null;
+    final days = DateTime.parse(e.last.key).difference(DateTime.parse(e.first.key)).inDays;
+    final pages = e.last.value - e.first.value;
+    return days <= 0 || pages <= 0 ? null : pages / days;
+  }
+
+  /// Bu hızla biteceği gün; toplam sayfa ya da hız bilinmiyorsa null.
+  DateTime? eta(DateTime today) {
+    final pace = pagesPerDay(today);
+    if (pace == null || total == null || finished) return null;
+    return DateTime(today.year, today.month, today.day + ((total! - page) / pace).ceil());
+  }
+
   /// Kullanıcının seçtiği kapak fotoğrafının yolu; null ise çizilmiş kapak.
   String? image;
 
@@ -51,7 +75,7 @@ class Book {
   Map<String, dynamic> toJson() => {
         'id': id, 'title': title, 'author': author, 'risale': risale,
         'page': page, 'total': total, 'finishedOn': finishedOn, 'startedOn': startedOn,
-        'pastFinishes': pastFinishes, 'image': image,
+        'pastFinishes': pastFinishes, 'log': log, 'image': image,
       };
 
   factory Book.fromJson(Map<String, dynamic> j) => Book(
@@ -64,6 +88,7 @@ class Book {
         finishedOn: j['finishedOn'] as String?,
         startedOn: j['startedOn'] as String?,
         pastFinishes: (j['pastFinishes'] as List?)?.cast<String>().toList(),
+        log: (j['log'] as Map?)?.map((k, v) => MapEntry(k as String, v as int)),
         image: j['image'] as String?,
       );
 }

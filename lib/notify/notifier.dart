@@ -31,6 +31,24 @@ List<PlannedNotification> planNotifications(List<DateTime> days, tz.TZDateTime n
               '10:00–11:00 arası aç karnına tartıl, kiloyu Sebat\'a yaz'),
     ];
 
+/// Bugünün su hatırlatmaları: gün boyu (oruçta iftardan sonra) 2 saatte bir.
+/// O saate kadar içilmesi gerekenin gerisindeysen [due] true; içtikçe yeniden planlanır.
+List<(PlannedNotification, bool due)> planWater(
+    DateTime day, tz.TZDateTime now, int drunk, int target, {tz.TZDateTime? iftar}) {
+  final start = iftar ?? trAt(day, 8, 0);
+  final end = trAt(day, 22, 30);
+  final out = <(PlannedNotification, bool)>[];
+  for (var t = start.add(const Duration(hours: 2)); !t.isAfter(end); t = t.add(const Duration(hours: 2))) {
+    final expected = (target * t.difference(start).inMinutes / end.difference(start).inMinutes).floor();
+    out.add((
+      PlannedNotification(_stableId('${dateKey(day)}/su/${t.hour}'), t, 'Su içme vakti',
+          'Bugün $drunk/$target bardak; bu saate kadar $expected olmalıydı'),
+      t.isAfter(now) && drunk < expected,
+    ));
+  }
+  return out;
+}
+
 class Notifier {
   final _plugin = FlutterLocalNotificationsPlugin();
 
@@ -82,6 +100,30 @@ class Notifier {
       } catch (_) {/* biri başarısız olsa da diğerleri planlansın */}
     }
     return ok;
+  }
+
+  static const _waterDetails = NotificationDetails(
+    android: AndroidNotificationDetails('su', 'Su hatırlatması',
+        channelDescription: 'Su hedefinin gerisindeysen gün içinde hatırlatır', icon: 'ic_stat_sebat', color: kEmerald),
+  );
+
+  /// Bugünün su hatırlatmalarını baştan kurar; tartı hatırlatmalarına dokunmaz.
+  Future<void> scheduleWater(List<(PlannedNotification, bool)> plan) async {
+    for (final (p, due) in plan) {
+      try {
+        await _plugin.cancel(id: p.id);
+        if (due) {
+          await _plugin.zonedSchedule(
+            id: p.id,
+            scheduledDate: p.at,
+            notificationDetails: _waterDetails,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            title: p.title,
+            body: p.body,
+          );
+        }
+      } catch (_) {/* biri başarısız olsa da diğerleri planlansın */}
+    }
   }
 
   /// Kurulum ekranındaki deneme: 1 dakika sonra bildirim.

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Denenen tariflere verilen 1–5 yıldız; tarif kimliğine göre saklanır.
+/// Denenen tariflere verilen 1–5 yıldız ve çekilen yemek fotoğrafı; tarif kimliğine göre saklanır.
 class RecipeRatings extends ChangeNotifier {
   RecipeRatings(this._prefs);
   final SharedPreferences _prefs;
@@ -25,6 +25,14 @@ class RecipeRatings extends ChangeNotifier {
       m[id] = stars.clamp(1, 5);
     }
     await _prefs.setString('recipeRatings', jsonEncode(m));
+    notifyListeners();
+  }
+
+  /// Kullanıcının yaptığı yemeğin fotoğrafı (uygulama klasöründe); yoksa null.
+  String? photo(String id) => _prefs.getString('recipePhoto:$id');
+
+  Future<void> setPhoto(String id, String path) async {
+    await _prefs.setString('recipePhoto:$id', path);
     notifyListeners();
   }
 }

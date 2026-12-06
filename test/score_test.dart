@@ -73,4 +73,14 @@ void main() {
     expect(waterGlasses(60), 13); // 60×35+500 = 2600 ml; // alt sınırın altında gerçek kilo
     expect(waterGlasses(90) < waterGlasses(105.5), isTrue);
   });
+
+  test('okuma hızı ve tahmini bitiş son 30 günün kaydından', () {
+    final b = Book(id: 'x', title: 'T', author: '', risale: false, page: 120, total: 300,
+        log: {'2026-10-01': 10, '2026-11-26': 60, '2026-12-06': 120});
+    final today = DateTime(2026, 12, 6);
+    expect(b.pagesPerDay(today), 6); // 60 → 120, 10 günde; 2 ay önceki kayıt sayılmaz
+    expect(b.eta(today), DateTime(2026, 12, 36)); // 180 sayfa / 6 = 30 gün
+    expect(Book(id: 'y', title: 'T', author: '', risale: false, log: {'2026-12-06': 5}).pagesPerDay(today), isNull);
+    expect(Book.fromJson(b.toJson()).log, b.log);
+  });
 }

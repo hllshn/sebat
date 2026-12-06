@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/clock.dart';
 import '../books/book_store.dart';
 import '../core/format.dart';
+import '../program/day_type.dart';
 import '../score/score.dart';
 import '../weight/weight_store.dart';
 
@@ -23,6 +24,15 @@ int waterMl(double kg) => (35 * adjustedKg(kg)).round() + ketoExtraMl;
 
 int waterGlasses(double kg) => (waterMl(kg) / glassMl).ceil();
 
+const sporExtraGlasses = 2; // 75 dk antrenmanda terle giden ~400 ml
+
+bool isSporDay(SharedPreferences p, DateTime day) => const {DayType.sali, DayType.persembe, DayType.cumartesi, DayType.ramazanSpor}
+    .contains(dayTypeFor(day, null, ramadanStart: ramadanStartOf(p)));
+
+/// O günün hedefi: spor günü +2 bardak.
+int waterTargetOn(SharedPreferences p, DateTime day, double kg) =>
+    waterGlasses(kg) + (isSporDay(p, day) ? sporExtraGlasses : 0);
+
 /// İçilen bardaklar gün gün ("water:yyyy-aa-gg").
 class WaterStore extends ChangeNotifier {
   WaterStore(this._prefs);
@@ -30,10 +40,25 @@ class WaterStore extends ChangeNotifier {
 
   int on(DateTime day) => _prefs.getInt('water:${dateKey(day)}') ?? 0;
 
+  int target(DateTime day, double kg) => waterTargetOn(_prefs, day, kg);
+
+  /// Ana ekran widget'ı sayıyı değiştirmiş olabilir; ekranlar yeniden okusun.
+  void refresh() => notifyListeners();
+
   Future<void> add(DateTime day, int d) async {
     final n = on(day) + d;
     if (n < 0) return;
     await _prefs.setInt('water:${dateKey(day)}', n);
+    notifyListeners();
+  }
+
+  /// O gün işaretlenen elektrolitler ("elektrolit:yyyy-aa-gg").
+  Set<String> electrolytes(DateTime day) => (_prefs.getStringList('elektrolit:${dateKey(day)}') ?? const []).toSet();
+
+  Future<void> toggleElectrolyte(DateTime day, String name) async {
+    final s = electrolytes(day);
+    if (!s.remove(name)) s.add(name);
+    await _prefs.setStringList('elektrolit:${dateKey(day)}', s.toList());
     notifyListeners();
   }
 
@@ -57,7 +82,7 @@ class WaterCard extends StatelessWidget {
         builder: (context, _) {
           final theme = Theme.of(context);
           final kg = weights.latest() ?? startKg;
-          final target = waterGlasses(kg);
+          final target = store.target(day, kg);
           final n = store.on(day);
           final done = n >= target;
           void add(int d) {
@@ -82,7 +107,8 @@ class WaterCard extends StatelessWidget {
                       Text(
                           done
                               ? 'Hedef tamam, maşallah!'
-                              : '${numText(n * glassMl / 1000)} / ${numText(waterMl(kg) / 1000)} L · son tartı ${kgText(kg)} kg',
+                              : '${numText(n * glassMl / 1000)} / ${numText(target * glassMl / 1000)} L · son tartı ${kgText(kg)} kg'
+                                  '${target > waterGlasses(kg) ? ' · spor +$sporExtraGlasses' : ''}',
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                     ]),
                   ),
@@ -129,7 +155,8 @@ class WaterScreen extends StatelessWidget {
           final target = waterGlasses(kg);
           final today = todayTr();
           final past = store.history().where((e) => e.key != dateKey(today)).toList();
-          final hit = past.where((e) => e.value >= target).length;
+          int targetOf(String k) => store.target(DateTime.parse(k), kg);
+          final hit = past.where((e) => e.value >= targetOf(e.key)).length;
           Widget row(String a, String b, {bool bold = false}) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(children: [
@@ -147,6 +174,7 @@ class WaterScreen extends StatelessWidget {
                 ),
                 _TotalsCard(history: store.history()),
                 WaterCard(store: store, day: today, weights: weights),
+                _Electrolytes(store: store, day: today),
                 _WaterBadges(badges: [
                   for (final b in score.badges(nowTr(), weights: weights, books: books))
                     if (waterBadges.contains(b.title)) b,
@@ -167,6 +195,7 @@ class WaterScreen extends StatelessWidget {
                       row('Keto payı', '+$ketoExtraMl ml'),
                       const Divider(),
                       row('Günlük', '${waterMl(kg)} ml = $target bardak ($glassMl ml)', bold: true),
+                      row('Spor günü (Salı, Perşembe, Cumartesi)', '+$sporExtraGlasses bardak'),
                       const SizedBox(height: 6),
                       Text('Her tartıda son kilona göre yeniden hesaplanır.',
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -182,9 +211,9 @@ class WaterScreen extends StatelessWidget {
                   for (final e in past)
                     ListTile(
                       dense: true,
-                      leading: Icon(e.value >= target ? Icons.water_drop : Icons.water_drop_outlined, color: waterBlue),
+                      leading: Icon(e.value >= targetOf(e.key) ? Icons.water_drop : Icons.water_drop_outlined, color: waterBlue),
                       title: Text(fullDate(DateTime.parse(e.key))),
-                      trailing: Text('${e.value} / $target',
+                      trailing: Text('${e.value} / ${targetOf(e.key)}',
                           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                     ),
                 ],
@@ -271,6 +300,45 @@ class _WaterBadges extends StatelessWidget {
             ),
         ],
       ),
+    ]);
+  }
+}
+
+/// Keto'da su ile birlikte atılan tuzlar; baş ağrısı ve kramp çoğunlukla bunların eksikliğinden.
+const electrolytes = [
+  ('Tuz', 'Yemeğe ya da suya 1 çay kaşığı', Icons.grain),
+  ('Magnezyum', 'Takviye ya da kabak çekirdeği, ıspanak', Icons.bolt),
+  ('Potasyum', 'Avokado, ıspanak, mantar, kabak', Icons.eco),
+];
+
+class _Electrolytes extends StatelessWidget {
+  const _Electrolytes({required this.store, required this.day});
+  final WaterStore store;
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final on = store.electrolytes(day);
+    return _card(context, [
+      Text('Elektrolitler · ${on.length}/${electrolytes.length}',
+          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      Text('Keto\'da su ile tuz da atılır; günlük miktarı doktoruna danış.',
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      const SizedBox(height: 6),
+      for (final (name, hint, icon) in electrolytes)
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          value: on.contains(name),
+          onChanged: (_) {
+            HapticFeedback.selectionClick();
+            store.toggleElectrolyte(day, name);
+          },
+          secondary: Icon(icon, color: waterBlue),
+          title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text(hint),
+        ),
     ]);
   }
 }

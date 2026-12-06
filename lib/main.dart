@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,9 +15,12 @@ import 'kitchen/dessert.dart';
 import 'kitchen/kitchen_screen.dart';
 import 'kitchen/ratings.dart';
 import 'prayer/prayer_repo.dart';
+import 'program/day_type.dart';
 import 'program/done_store.dart';
 import 'program/models.dart';
+import 'program/schedule.dart';
 import 'score/score.dart';
+import 'score/score_card.dart';
 import 'today/today_screen.dart';
 import 'weight/weight_screen.dart';
 import 'water/water.dart';
@@ -95,15 +100,41 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     setState(() => _tab = 5);
   }
 
+  late final _dataChanged = Listenable.merge([weights, books, water]);
+  late Map<String, Achievement> _earned;
+
+  Map<String, Achievement> _earnedNow() =>
+      {for (final b in score.badges(nowTr(), weights: weights, books: books)) if (b.earned) b.title: b};
+
+  /// Yeni kazanılan her rozet için kutlama; program, su, tartı ve kitap değişikliklerinin hepsi buraya gelir.
+  Future<void> _celebrateNewBadges() async {
+    final now = _earnedNow();
+    final fresh = [for (final e in now.entries) if (!_earned.containsKey(e.key)) e.value];
+    _earned = now;
+    for (final b in fresh) {
+      if (!mounted) return;
+      await showCelebration(context, b.icon, 'Yeni rozet: ${b.title}', b.desc);
+    }
+  }
+
+  /// Kayıt çoğu zaman bir pencereden yapılır ve hemen ardından o pencere kapanır;
+  /// kutlama bir sonraki karede açılsın ki kapanan pencere yerine kutlamayı kapatmasın.
+  void _onDataChanged() => WidgetsBinding.instance.addPostFrameCallback((_) => _celebrateNewBadges());
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _earned = _earnedNow();
+    _dataChanged.addListener(_onDataChanged);
+    water.addListener(_scheduleWater);
     _reschedule(force: true);
   }
 
   @override
   void dispose() {
+    _dataChanged.removeListener(_onDataChanged);
+    water.removeListener(_scheduleWater);
     WidgetsBinding.instance.removeObserver(this);
     _meal.dispose();
     super.dispose();
@@ -111,7 +142,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _reschedule();
+    if (state == AppLifecycleState.resumed) {
+      // Ana ekran widget'ı arka planda su eklemiş olabilir; eski önbellekle üstüne yazmayalım.
+      widget.prefs.reload().then((_) {
+        water.refresh();
+        _reschedule();
+      });
+    }
   }
 
   /// Açılışta ve her günün ilk dönüşünde önümüzdeki 7 günü yeniden planlar.
@@ -122,18 +159,37 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     final off = !await n.enabled();
     if (mounted && off != _notifOff) setState(() => _notifOff = off);
     final today = dateKey(nowTr());
-    if (!force && widget.prefs.getString('scheduledOn') == today) return;
-    await repo.sync();
-    await saveWidgetPlan(widget.prefs, repo); // Diyanet vakitleriyle tekrar
-    await n.scheduleWeek();
-    await widget.prefs.setString('scheduledOn', today);
+    if (force || widget.prefs.getString('scheduledOn') != today) {
+      await repo.sync();
+      await saveWidgetPlan(widget.prefs, repo); // Diyanet vakitleriyle tekrar
+      await n.scheduleWeek(); // bekleyenlerin hepsini siler, su hatırlatmaları ondan sonra
+      await widget.prefs.setString('scheduledOn', today);
+    }
+    await _scheduleWater();
+  }
+
+  /// Bugünün su hatırlatmaları; her açılışta ve her bardakta yeniden kurulur.
+  Future<void> _scheduleWater() async {
+    final day = todayTr();
+    final kg = weights.latest() ?? startKg;
+    // Ana ekran widget'ı hedefi hesaplayamaz; önümüzdeki 7 günün hedefini yazarız.
+    await widget.prefs.setString('waterTargets', jsonEncode({
+      for (var i = 0; i < 7; i++) dateKey(day.add(Duration(days: i))): water.target(day.add(Duration(days: i)), kg),
+    }));
+    final n = widget.notifier;
+    if (n == null) return;
+    final t = repo.forDay(day);
+    final fasting = buildDay(day, t, dayTypeFor(day, t.hijri, ramadanStart: ramadanStartOf(widget.prefs)))
+        .any((i) => i.id == 'iftar');
+    await n.scheduleWater(planWater(day, nowTr(), water.on(day), water.target(day, kg),
+        iftar: fasting ? t.aksam : null));
   }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
       TodayScreen(
-          prefs: widget.prefs, repo: repo, done: done, weights: weights, books: books, water: water, onOpenMeal: _openMeal, initialDay: widget.day),
+          prefs: widget.prefs, repo: repo, done: done, weights: weights, books: books, water: water, onBadges: _celebrateNewBadges, onOpenMeal: _openMeal, initialDay: widget.day),
       WeightScreen(store: weights),
       WaterScreen(store: water, weights: weights, score: score, books: books),
       ExamScreen(store: exams),

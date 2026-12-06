@@ -4,6 +4,7 @@ import '../core/clock.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import 'bmi_card.dart';
+import 'waist_card.dart';
 import 'weight_chart.dart';
 import 'weight_hero.dart';
 import 'weight_store.dart';
@@ -49,6 +50,8 @@ class _WeightScreenState extends State<WeightScreen> {
           ]),
           const SizedBox(height: 16),
           BmiCard(kg: kg),
+          const SizedBox(height: 8),
+          WaistCard(store: widget.store),
           const SizedBox(height: 24),
           Row(children: [
             Expanded(child: Text('Grafik', style: theme.textTheme.titleMedium)),

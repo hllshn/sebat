@@ -343,6 +343,7 @@ class _BookSheetState extends State<_BookSheet> {
     if (page == null || page < 0) return _fail('Sayfa sayı olmalı');
     if (_total.text.trim().isNotEmpty && (total == null || total <= 0)) return _fail('Toplam sayfa sayı olmalı');
     if (total != null && page > total) return _fail('Kaldığın sayfa toplamdan büyük olamaz');
+    final oldPage = widget.book?.page ?? 0;
     final b = widget.book ??
         Book(id: 'b${DateTime.now().microsecondsSinceEpoch}', title: title, author: '', risale: _risale);
     b
@@ -360,6 +361,8 @@ class _BookSheetState extends State<_BookSheet> {
       b.finishedOn = null;
       b.startedOn = today;
     }
+    // İlk kayıtta eski sayfa da taban olarak girer ki hız hesaplanabilsin.
+    if (b.page != oldPage || (b.log.isEmpty && b.page > 0)) b.log[today] = b.page;
     if (widget.book == null) {
       await widget.store.add(b);
     } else {
@@ -416,6 +419,8 @@ class _BookSheetState extends State<_BookSheet> {
   Widget build(BuildContext context) {
     final b = widget.book;
     final theme = Theme.of(context);
+    final pace = b?.pagesPerDay(todayTr());
+    final eta = b?.eta(todayTr());
     Future<void> done({bool? finish}) async {
       if (await _save(finish: finish) && context.mounted) Navigator.pop(context);
     }
@@ -442,6 +447,12 @@ class _BookSheetState extends State<_BookSheet> {
                         Text('${DateTime.parse(b.finishedOn!).difference(DateTime.parse(b.startedOn!)).inDays + 1} günde bitti',
                             style: theme.textTheme.bodySmall),
                     ],
+                    if (pace != null)
+                      Text(
+                        'Günde ~${pace < 10 ? numText((pace * 10).round() / 10) : pace.round()} sayfa'
+                        '${eta == null ? '' : ' · tahmini bitiş ${fullDate(eta).split(', ').last}'}',
+                        style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+                      ),
                     for (final p in b.pastFinishes)
                       Text('Önceden bitirdin · ${fullDate(DateTime.parse(p))}', style: theme.textTheme.bodySmall),
                     TextButton.icon(

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sebat/weight/waist_card.dart';
 import 'package:sebat/weight/weight_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -59,5 +60,16 @@ void main() {
     expect(s.streak(DateTime(2026, 12, 3)), 3);
     expect(s.streak(DateTime(2026, 12, 4)), 3); // bugün henüz girilmedi, seri bozulmaz
     expect(s.streak(DateTime(2026, 12, 5)), 0);
+  });
+
+  test('bel çevresi tarihli saklanır, risk eşikleri 94/102', () async {
+    SharedPreferences.setMockInitialValues({});
+    final w = WeightStore(await SharedPreferences.getInstance());
+    await w.putWaist(DateTime(2026, 12, 6), 110);
+    await w.putWaist(DateTime(2026, 11, 29), 112.5);
+    expect([for (final e in w.waists()) e.value], [112.5, 110]);
+    expect(waistLevel(110).$1, 'Yüksek risk');
+    expect(waistLevel(102).$1, 'Artmış risk');
+    expect(waistLevel(94).$1, 'Sağlıklı');
   });
 }
